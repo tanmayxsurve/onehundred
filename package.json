@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "next build && mkdir -p .next/out && cp -r .next/server/app/*.html .next/out/ && cp -r .next/static .next/out/",
     "start": "next start",
     "lint": "eslint"
   },
