@@ -205,7 +205,6 @@ export default function Page() {
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/refunds">Refunds</Link>
-          <span>Built by @euxhenjonex</span>
         </footer>
 
         <main className="board-wrap">
@@ -275,18 +274,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var
 a{color:inherit}
 a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .root{height:100%}
-.shell{height:100%;display:grid;gap:20px 40px;padding:clamp(16px,3vh,32px) clamp(16px,3vw,40px);
-  grid-template-columns:minmax(300px,380px) 1fr;grid-template-rows:auto 1fr auto;
-  grid-template-areas:"head board" "buy board" "foot board"}
+.shell{height:100%;display:grid;gap:20px 40px;padding:clamp(16px,3vh,32px) clamp(16px,3vw,40px) clamp(16px,2vh,24px);
+  grid-template-columns:minmax(300px,380px) 1fr;grid-template-rows:auto auto auto 1fr;
+  grid-template-areas:"head board" "buy board" "foot board" ". board"}
 .head{grid-area:head;min-width:0;position:relative;z-index:1}
-.buy{grid-area:buy;align-self:center;min-width:0;position:relative;z-index:1}
-.foot{grid-area:foot;min-width:0;position:relative;z-index:1}
+.buy{grid-area:buy;align-self:end;min-width:0;position:relative;z-index:1}
+.foot{grid-area:foot;min-width:0;position:relative;z-index:1;margin-top:auto}
 .board-wrap{grid-area:board;display:grid;place-items:stretch;min-height:0;min-width:0}
 
 .mark{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:34px;height:34px;margin-bottom:18px}
 .mark i{background:var(--green);display:block}
-h1{margin:0;font-size:clamp(34px,4.5vw,72px);line-height:.9;font-weight:800;letter-spacing:-.045em}
-.pitch{margin:18px 0 0;max-width:30ch;font-size:clamp(15px,1.5vw,18px);line-height:1.4;color:var(--muted)}
+h1{margin:64px 0 0;font-size:clamp(34px,4.5vw,72px);line-height:.9;font-weight:800;letter-spacing:-.045em}
+.pitch{margin:24px 0 0;max-width:30ch;font-size:clamp(15px,1.5vw,18px);line-height:1.4;color:var(--muted)}
 
 .card{border:2px solid var(--ink);background:var(--cell);padding:20px}
 .card .count{margin:0 0 16px;font-size:14px;color:var(--muted)}
@@ -301,8 +300,8 @@ h1{margin:0;font-size:clamp(34px,4.5vw,72px);line-height:.9;font-weight:800;lett
 .claim:active{transform:translateY(1px)}
 .claim svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
 
-.foot{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px}
-.foot a{text-underline-offset:3px}
+.foot{font-size:clamp(15px,1.5vw,18px);color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:240px}
+.foot a{text-underline-offset:3px;text-decoration:underline}
 .foot a:hover{color:var(--ink)}
 
 .board{width:100%;height:100%;min-height:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:5px}
