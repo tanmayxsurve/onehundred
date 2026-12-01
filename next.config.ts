@@ -13,7 +13,6 @@ const nextConfig: NextConfig = {
     },
   },
   // Cloudflare Pages configuration
-  output: 'export',
   images: {
     unoptimized: true,
   },
