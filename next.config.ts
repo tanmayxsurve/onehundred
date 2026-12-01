@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // Disable Google Fonts optimization for Cloudflare build
+  experimental: {
+    optimizePackageImports: ["next/font"],
+  },
 };
 
 export default nextConfig;
