@@ -82,6 +82,7 @@ export async function POST(req: NextRequest) {
 
           const name = eventData.metadata?.name || 'Unknown';
           const url = eventData.metadata?.url || '';
+          const description = eventData.metadata?.description || '';
 
           if (!email || !sessionId || !spaceId) {
             console.error('[Dodo Webhook] Missing required fields:', { email, sessionId, spaceId });
@@ -95,6 +96,7 @@ export async function POST(req: NextRequest) {
               SET status = ?,
                   owner_name = ?,
                   owner_link = ?,
+                  owner_description = ?,
                   claimed_at = datetime('now'),
                   dodo_payment_id = ?,
                   dodo_session_id = ?,
@@ -104,6 +106,7 @@ export async function POST(req: NextRequest) {
               'claimed',
               name,
               url,
+              description,
               paymentId,
               sessionId,
               email,
