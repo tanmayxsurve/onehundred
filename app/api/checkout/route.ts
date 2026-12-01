@@ -6,6 +6,7 @@ interface CheckoutRequest {
   name: string;
   description: string;
   icon: string;
+  price: number;
 }
 
 export async function POST(request: NextRequest) {
@@ -20,18 +21,53 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // TODO: Implement Dodo Payments integration
-    // For now, return a placeholder error message
-    return NextResponse.json(
-      { error: 'Dodo Payments integration coming soon' },
-      { status: 501 }
-    );
+    // Get the Cloudflare D1 database binding
+    const db = (request as any).env?.DB;
 
-    // Once integrated with Dodo Payments:
-    // 1. Create a payment session via Dodo API
-    // 2. Store the pending claim in database
-    // 3. Return the checkout URL
-    // 4. Handle webhook to confirm payment and mark space as claimed
+    if (!db) {
+      console.error('Database not available');
+      return NextResponse.json(
+        { error: 'Database not configured' },
+        { status: 500 }
+      );
+    }
+
+    // Check if space is already claimed
+    const existing = await db.prepare(
+      'SELECT * FROM spaces WHERE id = ?'
+    ).bind(body.space).first();
+
+    if (existing && existing.status === 'claimed') {
+      return NextResponse.json(
+        { error: 'Space already claimed' },
+        { status: 400 }
+      );
+    }
+
+    // Update the space with owner information
+    await db.prepare(`
+      UPDATE spaces
+      SET status = ?,
+          owner_name = ?,
+          owner_link = ?,
+          owner_description = ?,
+          owner_icon = ?,
+          claimed_at = datetime('now')
+      WHERE id = ?
+    `).bind(
+      'claimed',
+      body.name,
+      body.url,
+      body.description,
+      body.icon,
+      body.space
+    ).run();
+
+    return NextResponse.json({
+      success: true,
+      space: body.space,
+      message: 'Space claimed successfully'
+    });
 
   } catch (error) {
     console.error('Checkout error:', error);

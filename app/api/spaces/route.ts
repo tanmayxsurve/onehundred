@@ -1,12 +1,26 @@
-import { NextResponse } from 'next/server';
-import { getMockSpaces } from '@/lib/db';
+import { NextRequest, NextResponse } from 'next/server';
 
-export async function GET() {
+export const runtime = 'edge';
+
+export async function GET(request: NextRequest) {
   try {
-    // Get base mock spaces
-    const spaces = getMockSpaces();
+    // Get the Cloudflare D1 database binding
+    const db = (request as any).env?.DB;
 
-    return NextResponse.json(spaces, {
+    if (!db) {
+      console.error('Database not available');
+      return NextResponse.json(
+        { error: 'Database not configured' },
+        { status: 500 }
+      );
+    }
+
+    // Fetch all spaces from the database
+    const { results } = await db.prepare(
+      'SELECT * FROM spaces ORDER BY id ASC'
+    ).all();
+
+    return NextResponse.json(results, {
       headers: {
         'Cache-Control': 'no-store, must-revalidate',
       },

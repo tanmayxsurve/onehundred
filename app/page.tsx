@@ -85,16 +85,8 @@ export default function Page() {
   const loadSpaces = async () => {
     try {
       const response = await fetch('/api/spaces', { cache: 'no-store' });
-      const baseSpaces = await response.json();
-
-      const claimedSpaces = JSON.parse(localStorage.getItem('claimedSpaces') || '[]');
-
-      const mergedSpaces = baseSpaces.map((space: any) => {
-        const claimed = claimedSpaces.find((cs: any) => cs.id === space.id);
-        return claimed ? { ...space, ...claimed } : space;
-      });
-
-      setSpaces(mergedSpaces);
+      const spaces = await response.json();
+      setSpaces(spaces);
       setLoading(false);
     } catch (error) {
       console.error('Error loading spaces:', error);

@@ -25,21 +25,24 @@ function CheckoutContent() {
     setProcessing(true);
 
     try {
-      const claimedSpace = {
-        id: parseInt(profile.space),
-        number: profile.space,
-        price: parseInt(profile.price),
-        status: 'claimed',
-        owner_name: profile.name,
-        owner_link: profile.url,
-        owner_description: profile.description || '',
-        owner_icon: profile.icon || `${profile.url.startsWith('http') ? profile.url : 'https://' + profile.url}/favicon.ico`,
-        claimed_at: new Date().toISOString(),
-      };
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          space: parseInt(profile.space),
+          name: profile.name,
+          url: profile.url,
+          description: profile.description || '',
+          icon: profile.icon || `${profile.url.startsWith('http') ? profile.url : 'https://' + profile.url}/favicon.ico`,
+          price: parseInt(profile.price),
+        }),
+      });
 
-      const existingSpaces = JSON.parse(localStorage.getItem('claimedSpaces') || '[]');
-      existingSpaces.push(claimedSpace);
-      localStorage.setItem('claimedSpaces', JSON.stringify(existingSpaces));
+      if (!response.ok) {
+        throw new Error('Payment failed');
+      }
 
       await new Promise(resolve => setTimeout(resolve, 2000));
 
