@@ -85,11 +85,16 @@ export default function Page() {
   const loadSpaces = async () => {
     try {
       const response = await fetch('/api/spaces', { cache: 'no-store' });
-      const spaces = await response.json();
-      setSpaces(spaces);
+      const data = await response.json();
+
+      // Handle both array response and error response
+      const spacesArray = Array.isArray(data) ? data : data.results || [];
+      setSpaces(spacesArray);
       setLoading(false);
     } catch (error) {
       console.error('Error loading spaces:', error);
+      // Fallback to empty array
+      setSpaces([]);
       setLoading(false);
     }
   };
@@ -126,13 +131,16 @@ export default function Page() {
   };
   const hide = () => setTip(null);
 
+  // Ensure spaces is always an array
+  const safeSpaces = Array.isArray(spaces) ? spaces : [];
+
   // Calculate claimed count
-  const claimed = spaces.filter((s: any) => s.status === 'claimed').length;
+  const claimed = safeSpaces.filter((s: any) => s.status === 'claimed').length;
 
   // Find next available space
   let next = 1;
   for (let i = 1; i <= TOTAL; i++) {
-    const space = spaces.find((s: any) => s.id === i);
+    const space = safeSpaces.find((s: any) => s.id === i);
     if (!space || space.status === 'available') {
       next = i;
       break;
@@ -141,7 +149,7 @@ export default function Page() {
 
   // Build sold map from spaces
   const sold: Record<number, Sold> = {};
-  spaces.forEach((space: any) => {
+  safeSpaces.forEach((space: any) => {
     if (space.status === 'claimed') {
       sold[space.id] = {
         name: space.owner_name || `Space ${pad(space.id)}`,
