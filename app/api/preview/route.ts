@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as cheerio from 'cheerio';
 
-export async function GET(request: NextRequest) {
+export const runtime = 'edge';
   const searchParams = request.nextUrl.searchParams;
   const url = searchParams.get('url');
 
