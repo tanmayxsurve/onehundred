@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
       productId: productId,
       spaceNumber: body.space,
       price: body.price,
-      successUrl: `${siteUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+      successUrl: `${siteUrl}/api/checkout/success`,
       cancelUrl: `${siteUrl}/`,
       metadata: {
         space: body.space,
