@@ -22,10 +22,8 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  // Disable Google Fonts optimization for Cloudflare build
-  experimental: {
-    optimizePackageImports: ["next/font"],
-  },
+  // Disable font optimization to prevent Google Fonts loader errors in Cloudflare
+  optimizeFonts: false,
 };
 
 export default nextConfig;
