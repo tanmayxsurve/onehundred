@@ -1,36 +1,173 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# onehundred
+
+A limited-slot digital showcase platform where 100 businesses, startups, and creators can claim permanent numbered spaces on a 10×10 grid.
+
+## Concept
+
+- **100 spaces total** - numbered 001 to 100
+- **Sequential pricing** - Space #001 is $5, each subsequent space costs $5 more (Space #100 is $500)
+- **One-time payment** - Lifetime ownership of your space
+- **First-come, first-served** - Spaces are sold in order
+
+## Tech Stack
+
+- **Frontend**: Next.js 15 with TypeScript and Tailwind CSS
+- **Database**: Cloudflare D1 (SQL)
+- **Payments**: Dodo Payments (coming soon)
+- **Deployment**: Vercel (frontend) + Cloudflare Workers (backend)
+
+## Project Structure
+
+```
+onehundred/
+├── app/
+│   ├── page.tsx              # Main dashboard (single page)
+│   ├── layout.tsx            # Root layout
+│   ├── globals.css           # Global styles
+│   └── api/
+│       └── spaces/
+│           └── route.ts      # API endpoint for spaces
+├── components/
+│   ├── Grid.tsx              # 10×10 grid display
+│   └── SpaceCard.tsx         # Individual space tile
+├── lib/
+│   └── spaces.ts             # Utility functions and types
+├── schema.sql                # D1 database schema
+└── wrangler.toml             # Cloudflare configuration
+```
 
 ## Getting Started
 
-First, run the development server:
+### Development
 
+1. Install dependencies:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Run the development server:
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Database Setup (Cloudflare D1)
 
-## Learn More
+1. Install Wrangler CLI:
+```bash
+npm install -g wrangler
+```
 
-To learn more about Next.js, take a look at the following resources:
+2. Login to Cloudflare:
+```bash
+wrangler login
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Create D1 database:
+```bash
+wrangler d1 create onehundred_spaces
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Update `wrangler.toml` with your database ID
 
-## Deploy on Vercel
+5. Initialize the database:
+```bash
+wrangler d1 execute onehundred_spaces --file=./schema.sql
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+6. Query the database:
+```bash
+wrangler d1 execute onehundred_spaces --command="SELECT * FROM spaces LIMIT 10"
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Environment Variables
+
+Create a `.env.local` file:
+
+```env
+# Cloudflare D1
+CLOUDFLARE_ACCOUNT_ID=your_account_id
+CLOUDFLARE_DATABASE_ID=your_database_id
+CLOUDFLARE_D1_TOKEN=your_api_token
+
+# Dodo Payments (coming soon)
+DODO_API_KEY=your_dodo_api_key
+```
+
+## Current Status
+
+### ✅ MVP Complete
+- 10×10 responsive grid display
+- Space numbering (001-100)
+- Dynamic price calculation
+- Claimed/available status
+- Owner information display
+- Statistics dashboard
+- Mobile-friendly design
+
+### 🚧 Coming Soon
+- Dodo Payments integration
+- Purchase flow
+- Space customization (logos, links, descriptions)
+- Owner dashboard
+- Authentication (optional)
+
+## Space Data Model
+
+```typescript
+interface Space {
+  id: number;              // 1-100
+  number: string;          // "001"-"100"
+  price: number;           // $5, $10, $15, ..., $500
+  status: 'available' | 'claimed';
+  owner_name?: string;
+  owner_link?: string;
+  owner_description?: string;
+  claimed_at?: string;
+}
+```
+
+## Pricing Formula
+
+```
+Price = $5 + (Space Number - 1) × $5
+
+Examples:
+- Space #001: $5
+- Space #050: $250
+- Space #100: $500
+```
+
+## Development Notes
+
+- Currently using mock data in `/api/spaces/route.ts`
+- Replace mock data with actual Cloudflare D1 queries for production
+- Sample claimed spaces (001, 005, 013) included for demonstration
+
+## Deployment
+
+### Vercel (Frontend)
+
+```bash
+npm run build
+vercel deploy
+```
+
+### Cloudflare (Workers + D1)
+
+```bash
+wrangler publish
+```
+
+## License
+
+MIT
+
+## Contact
+
+For questions or support, contact: [your@email.com]
+
+---
+
+**onehundred** - Limited spaces, unlimited possibilities.
