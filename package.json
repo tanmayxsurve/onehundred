@@ -4,18 +4,21 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && mkdir -p .next/out && cp -r .next/server/app/*.html .next/out/ 2>/dev/null; cp -r .next/static .next/out/ 2>/dev/null; cp _routes.json .next/out/ 2>/dev/null; true",
-    "build:pages": "next build && mkdir -p .next/out && cp -r .next/server/app/*.html .next/out/ 2>/dev/null; cp -r .next/static .next/out/ 2>/dev/null; cp _routes.json .next/out/ 2>/dev/null; true",
+    "build": "next build",
+    "pages:build": "npx @cloudflare/next-on-pages",
+    "preview": "wrangler pages dev .vercel/output/static",
+    "deploy": "npm run pages:build && wrangler pages deploy",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
-    "next": "16.4.6",
+    "next": "^15.5.2",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@cloudflare/next-on-pages": "^1.13.16",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

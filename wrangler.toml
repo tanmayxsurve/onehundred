@@ -1,10 +1,8 @@
 name = "onehundred"
 compatibility_date = "2024-11-01"
+pages_build_output_dir = ".vercel/output/static"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "onehundred_spaces"
 database_id = "4ca858ec-4720-4e47-9c7a-2918dde9541d"
-
-[env.production]
-vars = { ENVIRONMENT = "production" }
