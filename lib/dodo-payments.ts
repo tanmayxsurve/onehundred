@@ -42,7 +42,7 @@ export class DodoPayments {
             quantity: 1
           }
         ],
-        return_url: params.successUrl,
+        success_url: params.successUrl,
         cancel_url: params.cancelUrl,
         metadata: {
           space: params.spaceNumber,
