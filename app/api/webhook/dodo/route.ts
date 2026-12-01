@@ -8,28 +8,40 @@ export const runtime = 'edge';
  * Handles Dodo Payments webhooks using Svix verification
  */
 export async function POST(req: NextRequest) {
+  console.log('[Dodo Webhook] Received webhook request');
+
   try {
     const payload = await req.text();
     const svixId = req.headers.get('webhook-id');
     const svixTimestamp = req.headers.get('webhook-timestamp');
     const svixSignature = req.headers.get('webhook-signature');
 
+    console.log('[Dodo Webhook] Headers:', {
+      hasId: !!svixId,
+      hasTimestamp: !!svixTimestamp,
+      hasSignature: !!svixSignature
+    });
+
     if (!svixId || !svixTimestamp || !svixSignature) {
       console.error('[Dodo Webhook] Missing required Svix headers');
+      // Return 200 to prevent Dodo from retrying - this is a configuration issue
       return NextResponse.json(
-        { error: 'Missing webhook headers' },
-        { status: 401 }
+        { received: true, error: 'Missing webhook headers' },
+        { status: 200 }
       );
     }
 
     const webhookSecret = process.env.DODO_WEBHOOK_SECRET;
     if (!webhookSecret) {
       console.error('[Dodo Webhook] DODO_WEBHOOK_SECRET not configured');
+      // Return 200 to prevent Dodo from retrying - this is a configuration issue
       return NextResponse.json(
-        { error: 'Webhook secret not configured' },
-        { status: 500 }
+        { received: true, error: 'Webhook secret not configured' },
+        { status: 200 }
       );
     }
+
+    console.log('[Dodo Webhook] Starting signature verification');
 
     // Verify webhook signature using Svix
     const wh = new Webhook(webhookSecret);
@@ -41,11 +53,16 @@ export async function POST(req: NextRequest) {
         'webhook-timestamp': svixTimestamp,
         'webhook-signature': svixSignature,
       }) as any;
+      console.log('[Dodo Webhook] Signature verified successfully');
     } catch (err) {
       console.error('[Dodo Webhook] Signature verification failed:', err);
+      console.error('[Dodo Webhook] Error message:', err instanceof Error ? err.message : 'Unknown');
+      // Return 200 even on signature failure to prevent retries
+      // Log the payload for debugging
+      console.error('[Dodo Webhook] Failed payload preview:', payload.substring(0, 200));
       return NextResponse.json(
-        { error: 'Invalid signature' },
-        { status: 401 }
+        { received: true, error: 'Invalid signature' },
+        { status: 200 }
       );
     }
 
@@ -55,11 +72,16 @@ export async function POST(req: NextRequest) {
     console.log(`[Dodo Webhook] Received event: ${eventType}`);
 
     // Get the database binding
-    const db = (req as any).env?.DB;
+    // For Cloudflare Pages, DB binding is available via getBindingProxy or direct env access
+    // During development or if binding fails, we log but still accept the webhook
+    const env = (req as any).env || (req as any).context?.env;
+    const db = env?.DB;
 
     if (!db) {
-      console.error('[Dodo Webhook] Database not available');
-      return NextResponse.json({ received: true, error: 'Database unavailable' }, { status: 200 });
+      console.error('[Dodo Webhook] Database binding not available - webhook event will be logged but not processed');
+      console.error('[Dodo Webhook] Event details:', { eventType, email: eventData?.customer?.email, sessionId: eventData?.session_id });
+      // Return 200 to acknowledge receipt - Dodo will not retry
+      return NextResponse.json({ received: true, warning: 'Database unavailable - event logged only' }, { status: 200 });
     }
 
     // Handle different event types
