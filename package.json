@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && mkdir -p .next/out && cp -r .next/server/app/*.html .next/out/ 2>/dev/null; cp -r .next/static .next/out/ 2>/dev/null; true",
-    "build:pages": "next build && mkdir -p .next/out && cp -r .next/server/app/*.html .next/out/ 2>/dev/null; cp -r .next/static .next/out/ 2>/dev/null; true",
+    "build": "next build && mkdir -p .next/out && cp -r .next/server/app/*.html .next/out/ 2>/dev/null; cp -r .next/static .next/out/ 2>/dev/null; cp _routes.json .next/out/ 2>/dev/null; true",
+    "build:pages": "next build && mkdir -p .next/out && cp -r .next/server/app/*.html .next/out/ 2>/dev/null; cp -r .next/static .next/out/ 2>/dev/null; cp _routes.json .next/out/ 2>/dev/null; true",
     "start": "next start",
     "lint": "eslint"
   },
