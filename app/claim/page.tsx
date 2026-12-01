@@ -58,17 +58,38 @@ export default function ClaimPage() {
     setPaying(true);
     try {
       const iconUrl = profile.icon || `${profile.url.startsWith('http') ? profile.url : 'https://' + profile.url}/favicon.ico`;
-      const params = new URLSearchParams({
-        space: pad(SPACE),
-        name: profile.name,
-        url: profile.url,
-        price: String(price),
-        icon: iconUrl,
-        description: profile.description || '',
+
+      // Call the checkout API to create Dodo payment session
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          space: pad(SPACE),
+          name: profile.name,
+          url: profile.url,
+          email: profile.email,
+          price: price,
+          icon: iconUrl,
+          description: profile.description || '',
+        }),
       });
-      window.location.href = `/checkout?${params.toString()}`;
-    } catch {
-      setError("Error redirecting to checkout.");
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create checkout session');
+      }
+
+      // Redirect to Dodo checkout
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      } else {
+        throw new Error('No checkout URL received');
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Error creating checkout session.");
       setPaying(false);
     }
   }

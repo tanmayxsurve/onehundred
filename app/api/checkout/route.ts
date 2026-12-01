@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getDodoClient } from '@/lib/dodo-payments';
 
 export const runtime = 'edge';
 
 interface CheckoutRequest {
-  space: number;
+  space: string;
   url: string;
   name: string;
   description: string;
@@ -16,67 +17,54 @@ export async function POST(request: NextRequest) {
     const body: CheckoutRequest = await request.json();
 
     // Validate input
-    if (!body.space || !body.url || !body.name) {
+    if (!body.space || !body.url || !body.name || !body.price) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        { error: 'Missing required fields: space, url, name, price' },
         { status: 400 }
       );
     }
 
-    // Get the Cloudflare D1 database binding
-    const db = (request as any).env?.DB;
+    // Get Dodo client
+    const dodoClient = getDodoClient();
 
-    if (!db) {
-      console.log('Database not available, using mock checkout for development');
-      // Return success for local development (mock)
-      return NextResponse.json({
-        success: true,
+    // Get site URL for redirect
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://onehundred.dev';
+
+    // Get product ID from environment
+    const productId = process.env.DODO_PRODUCT_ID;
+    if (!productId) {
+      return NextResponse.json(
+        { error: 'DODO_PRODUCT_ID not configured' },
+        { status: 500 }
+      );
+    }
+
+    // Create Dodo checkout session with the product ID
+    const { sessionId, checkoutUrl } = await dodoClient.createCheckoutSession({
+      productId: productId,
+      spaceNumber: body.space,
+      price: body.price,
+      successUrl: `${siteUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancelUrl: `${siteUrl}/`,
+      metadata: {
         space: body.space,
-        message: 'Space claimed successfully (mock)'
-      });
-    }
-
-    // Check if space is already claimed
-    const existing = await db.prepare(
-      'SELECT * FROM spaces WHERE id = ?'
-    ).bind(body.space).first();
-
-    if (existing && existing.status === 'claimed') {
-      return NextResponse.json(
-        { error: 'Space already claimed' },
-        { status: 400 }
-      );
-    }
-
-    // Update the space with owner information
-    await db.prepare(`
-      UPDATE spaces
-      SET status = ?,
-          owner_name = ?,
-          owner_link = ?,
-          owner_description = ?,
-          owner_icon = ?,
-          claimed_at = datetime('now')
-      WHERE id = ?
-    `).bind(
-      'claimed',
-      body.name,
-      body.url,
-      body.description,
-      body.icon,
-      body.space
-    ).run();
+        name: body.name,
+        url: body.url,
+        description: body.description || '',
+      },
+    });
 
     return NextResponse.json({
       success: true,
-      space: body.space,
-      message: 'Space claimed successfully'
+      sessionId,
+      checkoutUrl,
+      message: 'Checkout session created'
     });
 
   } catch (error) {
     console.error('Checkout error:', error);
     return NextResponse.json(
-      { error: 'Failed to process checkout' },
+      { error: error instanceof Error ? error.message : 'Failed to create checkout session' },
       { status: 500 }
     );
   }

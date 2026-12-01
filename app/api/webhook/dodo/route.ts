@@ -1,0 +1,179 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { Webhook } from 'svix';
+
+export const runtime = 'edge';
+
+/**
+ * POST /api/webhook/dodo
+ * Handles Dodo Payments webhooks using Svix verification
+ */
+export async function POST(req: NextRequest) {
+  try {
+    const payload = await req.text();
+    const svixId = req.headers.get('webhook-id');
+    const svixTimestamp = req.headers.get('webhook-timestamp');
+    const svixSignature = req.headers.get('webhook-signature');
+
+    if (!svixId || !svixTimestamp || !svixSignature) {
+      console.error('[Dodo Webhook] Missing required Svix headers');
+      return NextResponse.json(
+        { error: 'Missing webhook headers' },
+        { status: 401 }
+      );
+    }
+
+    const webhookSecret = process.env.DODO_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      console.error('[Dodo Webhook] DODO_WEBHOOK_SECRET not configured');
+      return NextResponse.json(
+        { error: 'Webhook secret not configured' },
+        { status: 500 }
+      );
+    }
+
+    // Verify webhook signature using Svix
+    const wh = new Webhook(webhookSecret);
+
+    let event;
+    try {
+      event = wh.verify(payload, {
+        'webhook-id': svixId,
+        'webhook-timestamp': svixTimestamp,
+        'webhook-signature': svixSignature,
+      }) as any;
+    } catch (err) {
+      console.error('[Dodo Webhook] Signature verification failed:', err);
+      return NextResponse.json(
+        { error: 'Invalid signature' },
+        { status: 401 }
+      );
+    }
+
+    const eventType = event?.type;
+    const eventData = event?.data || event;
+
+    console.log(`[Dodo Webhook] Received event: ${eventType}`);
+
+    // Get the database binding
+    const db = (req as any).env?.DB;
+
+    if (!db) {
+      console.error('[Dodo Webhook] Database not available');
+      return NextResponse.json({ received: true, error: 'Database unavailable' }, { status: 200 });
+    }
+
+    // Handle different event types
+    switch (true) {
+      // ==================== PAYMENT SUCCESS ====================
+      case eventType === 'payment.succeeded' ||
+        eventType === 'payment.completed' ||
+        (eventType === 'checkout.completed' && eventData?.status === 'completed'):
+        {
+          const email = eventData.customer?.email || eventData.customer_email || eventData.email;
+          const sessionId = eventData.session_id || eventData.checkout_session_id || eventData.payment_id;
+          const paymentId = eventData.payment_id;
+          const amount = eventData.settlement_amount || eventData.amount || 0;
+
+          let spaceId = eventData.metadata?.space;
+          if (!spaceId && eventData.product_cart?.[0]) {
+            const productId = eventData.product_cart[0].product_id;
+            spaceId = productId.replace('space-', '');
+          }
+
+          const name = eventData.metadata?.name || 'Unknown';
+          const url = eventData.metadata?.url || '';
+
+          if (!email || !sessionId || !spaceId) {
+            console.error('[Dodo Webhook] Missing required fields:', { email, sessionId, spaceId });
+            break;
+          }
+
+          try {
+            // Update space to claimed
+            await db.prepare(`
+              UPDATE spaces
+              SET status = ?,
+                  owner_name = ?,
+                  owner_link = ?,
+                  claimed_at = datetime('now'),
+                  dodo_payment_id = ?,
+                  dodo_session_id = ?,
+                  owner_email = ?
+              WHERE id = ?
+            `).bind(
+              'claimed',
+              name,
+              url,
+              paymentId,
+              sessionId,
+              email,
+              parseInt(spaceId)
+            ).run();
+
+            console.log(`[Dodo Webhook] Space ${spaceId} claimed successfully`);
+          } catch (dbError) {
+            console.error('[Dodo Webhook] Database error updating space:', dbError);
+            throw dbError;
+          }
+        }
+        break;
+
+      // ==================== PAYMENT FAILED ====================
+      case eventType?.startsWith('payment.failed') ||
+        eventType === 'checkout.failed' ||
+        (eventType === 'checkout.completed' && eventData?.status === 'failed'):
+        {
+          const sessionId = eventData.session_id || eventData.checkout_session_id || eventData.payment_id;
+          const failureReason = eventData.failure_reason || eventData.error_message || 'Unknown';
+
+          console.log(`[Dodo Webhook] Payment failed for session ${sessionId}: ${failureReason}`);
+        }
+        break;
+
+      // ==================== REFUND ====================
+      case eventType?.startsWith('refund.') && !eventType?.startsWith('refund.failed'):
+        {
+          const paymentId = eventData.payment_id;
+
+          if (paymentId) {
+            try {
+              // Mark space as available again
+              await db.prepare(`
+                UPDATE spaces
+                SET status = 'available',
+                    owner_name = NULL,
+                    owner_link = NULL,
+                    owner_description = NULL,
+                    owner_icon = NULL,
+                    owner_email = NULL,
+                    claimed_at = NULL
+                WHERE dodo_payment_id = ?
+              `).bind(paymentId).run();
+
+              console.log(`[Dodo Webhook] Space refunded for payment ${paymentId}`);
+            } catch (dbError) {
+              console.error('[Dodo Webhook] Database error processing refund:', dbError);
+            }
+          }
+        }
+        break;
+
+      default:
+        console.log(`[Dodo Webhook] Unhandled event type: ${eventType}`);
+    }
+
+    return NextResponse.json({ received: true, success: true });
+  } catch (error) {
+    console.error('[Dodo Webhook] Fatal error:', error);
+    console.error('[Dodo Webhook] Error details:', error instanceof Error ? error.message : 'Unknown error');
+
+    // Return 200 to prevent Dodo from retrying on our internal errors
+    return NextResponse.json(
+      {
+        received: true,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      },
+      { status: 200 }
+    );
+  }
+}
