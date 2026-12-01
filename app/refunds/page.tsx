@@ -13,7 +13,7 @@ const sections: Section[] = [
     title: "1. Your legal right to cancel",
     callout: {
       bold: "Your statutory rights are never reduced by this policy.",
-      text: "If you buy as a consumer, the law where you live may let you cancel an online purchase within a set period, for example [CANCELLATION PERIOD, e.g. 14 days] in many regions. Where that right applies, it works as the law describes, including any exceptions the law allows.",
+      text: "If you buy as a consumer, the law where you live may let you cancel an online purchase within a set period, for example 14 days in many regions. Where that right applies, it works as the law describes, including any exceptions the law allows.",
     },
   },
   {
@@ -36,13 +36,13 @@ const sections: Section[] = [
   {
     title: "4. How to ask for a refund",
     body: [
-      "Email [YOUR EMAIL] with your profile name, your space number, the email used to pay and your payment receipt number. Tell us briefly what went wrong; if you are using a legal right to cancel, you do not need to explain why. Never send card numbers. We may ask for extra details to confirm the purchase belongs to you.",
+      "Email support@onehundred.dev with your profile name, your space number, the email used to pay and your payment receipt number. Tell us briefly what went wrong; if you are using a legal right to cancel, you do not need to explain why. Never send card numbers. We may ask for extra details to confirm the purchase belongs to you.",
     ],
   },
   {
     title: "5. How refunds are paid",
     body: [
-      "Approved refunds go back to the payment method you used, through [PAYMENT PROCESSOR]. Your bank or card provider decides how long it takes to arrive, which is outside our control. While a refund or dispute is open, your listing may be paused, and your space number stays reserved in our records.",
+      "Approved refunds go back to the payment method you used, through Stripe. Your bank or card provider decides how long it takes to arrive, which is outside our control. While a refund or dispute is open, your listing may be paused, and your space number stays reserved in our records.",
     ],
   },
 ];

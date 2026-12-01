@@ -17,12 +17,12 @@ const mockSpaces = Array.from({ length: 100 }, (_, i) => ({
   id: i + 1,
   number: String(i + 1).padStart(3, '0'),
   price: 5 + i * 5,
-  status: i < 3 ? 'claimed' : 'available',
-  owner_name: i === 0 ? 'Acme Corp' : i === 4 ? 'TechStartup' : i === 12 ? 'Creative Studio' : null,
-  owner_link: i === 0 ? 'https://acme.example.com' : i === 4 ? 'https://techstartup.example.com' : i === 12 ? 'https://creative.example.com' : null,
-  owner_description: i === 0 ? 'Building the future of work' : i === 4 ? 'AI-powered productivity tools' : i === 12 ? 'Design and branding agency' : null,
+  status: 'available',
+  owner_name: null,
+  owner_link: null,
+  owner_description: null,
   owner_icon: null,
-  claimed_at: i < 3 ? '2026-11-30 06:11:54' : null,
+  claimed_at: null,
 }));
 
 export async function GET(request: NextRequest) {

@@ -12,16 +12,16 @@ const sections: Section[] = [
   {
     title: "1. Who is responsible",
     body: [
-      "onehundred is operated by [YOUR FULL NAME / COMPANY], [YOUR ADDRESS, COUNTRY]. We decide how your data is used. Questions about privacy go to [YOUR EMAIL].",
+      "onehundred is operated by Tanmay, India. We decide how your data is used. Questions about privacy go to support@onehundred.dev.",
     ],
   },
   {
     title: "2. What we collect",
     items: [
       "Profile details you submit: display name, website address, description, icon and any other fields you add. These are shown publicly.",
-      "Purchase details: your email, the space and price you bought, the time you accepted our terms, and payment references from [PAYMENT PROCESSOR]. We never see or store your full card number.",
+      "Purchase details: your email, the space and price you bought, the time you accepted our terms, and payment references from Stripe. We never see or store your full card number.",
       "Technical details: IP address, browser and device type, timestamps and error logs, used to keep the site secure and working.",
-      "Usage statistics: [DESCRIBE YOUR ANALYTICS, e.g. aggregated page views and referrals, and whether cookies are used].",
+      "Usage statistics: aggregated page views and referrals.",
     ],
   },
   {
@@ -42,25 +42,25 @@ const sections: Section[] = [
   {
     title: "5. Who we share it with",
     body: [
-      "We rely on trusted companies to run the service, including [PAYMENT PROCESSOR] for payments, [HOSTING PROVIDER] for hosting, [DATABASE PROVIDER] for storing data and [ANALYTICS PROVIDER] for statistics. They handle data only for these purposes and under their own terms and safeguards. We do not sell your personal data.",
+      "We rely on trusted companies to run the service, including Stripe for payments, Cloudflare for hosting, and Supabase for storing data. They handle data only for these purposes and under their own terms and safeguards. We do not sell your personal data.",
     ],
   },
   {
     title: "6. Data leaving your region",
     body: [
-      "Some of these companies may handle data outside the country or region where you live. When that happens, we make sure a lawful protection is in place, such as an official adequacy decision or standard contractual clauses. [ADJUST TO YOUR SETUP.]",
+      "Some of these companies may handle data outside the country or region where you live. When that happens, we make sure a lawful protection is in place, such as an official adequacy decision or standard contractual clauses.",
     ],
   },
   {
     title: "7. How long we keep it",
     body: [
-      "Unfinished or cancelled purchase data is removed or anonymised shortly after it stops being needed. Your public profile stays for as long as your space is active. Payment, tax and accounting records are kept for the period the law requires, and security logs only as long as they are useful. [CONFIRM YOUR REAL PERIODS.]",
+      "Unfinished or cancelled purchase data is removed or anonymised shortly after it stops being needed. Your public profile stays for as long as your space is active. Payment, tax and accounting records are kept for the period the law requires, and security logs only as long as they are useful.",
     ],
   },
   {
     title: "8. Your rights",
     body: [
-      "Depending on where you live, you may ask to see, correct, delete, restrict or move your data, or object to how we use it. You can also complain to your local data protection authority [NAME YOUR AUTHORITY]. To make a request, email [YOUR EMAIL]. We may need to confirm you are the owner of the profile or data before acting.",
+      "Depending on where you live, you may ask to see, correct, delete, restrict or move your data, or object to how we use it. You can also complain to your local data protection authority. To make a request, email support@onehundred.dev. We may need to confirm you are the owner of the profile or data before acting.",
     ],
   },
   {

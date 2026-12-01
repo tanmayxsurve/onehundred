@@ -229,6 +229,9 @@ export default function Page() {
                 return (
                   <div key={n} className="sp" role="listitem" style={style}>
                     <span className="n">{pad(n)}</span>
+                    <svg className="lock" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 1C9.24 1 7 3.24 7 6v2H5c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2h-2V6c0-2.76-2.24-5-5-5zm0 2c1.66 0 3 1.34 3 3v2H9V6c0-1.66 1.34-3 3-3zm-1 10h2v3h-2z" />
+                    </svg>
                     <span className="p">${priceOf(n)}</span>
                   </div>
                 );
@@ -308,13 +311,14 @@ h1{margin:64px 0 0;font-size:clamp(34px,4.5vw,72px);line-height:.9;font-weight:8
 .sp{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--cell);border:1px solid var(--line);
   padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;
   font-size:clamp(9px,1.05vw,13px);color:var(--muted);animation:in .5s both;animation-delay:calc(var(--i) * 7ms)}
-.sp .n{font-weight:700;color:var(--ink)}
-.sp .p{align-self:flex-end;font-variant-numeric:tabular-nums}
+.sp .n{font-weight:700;color:var(--ink);font-size:clamp(9px,1.05vw,13px)}
+.sp .p{align-self:flex-end;font-variant-numeric:tabular-nums;font-size:clamp(9px,1.05vw,13px)}
+.sp .lock{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(14px,1.8vw,20px);height:clamp(14px,1.8vw,20px);fill:var(--muted);opacity:0.5}
 
-.sp.next{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--green);border-color:var(--green);color:#d6efe2;cursor:pointer;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--green)}
-.sp.next .n{color:#fff}
-.sp.next .p{justify-self:end}
-.sp.next b{display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(9px,1.25vw,16px);letter-spacing:-.01em}
+.sp.next{display:flex;flex-direction:column;justify-content:space-between;background:var(--green);border-color:var(--green);color:#d6efe2;cursor:pointer;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--green);padding:6px 8px}
+.sp.next .n{color:#fff;font-size:clamp(9px,1.05vw,13px)}
+.sp.next .p{font-size:clamp(9px,1.05vw,13px);align-self:flex-end}
+.sp.next b{color:#fff;font-weight:800;font-size:clamp(9px,1.25vw,14px);letter-spacing:-.01em;text-align:center}
 
 /* claimed tile */
 .sp.sold{display:block;padding:0;container-type:size;border-color:transparent;color:#fff;background:#1d2b23;cursor:pointer}
