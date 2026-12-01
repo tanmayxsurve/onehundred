@@ -1,26 +1,55 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Bricolage_Grotesque } from "next/font/google";
 
 const font = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "700", "800"] });
 
-export default function SuccessPage() {
+function SuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
-  useEffect(() => {
-    // Simulate verification (in real scenario, webhook handles this)
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2000);
+  return (
+    <div className="content">
+      <div className="card success">
+        <div className="icon">✓</div>
+        <h1>Space Claimed Successfully!</h1>
+        <p>
+          Your payment has been processed and your space is now live on the grid.
+          {sessionId && (
+            <span className="session">
+              <br />
+              <small>Payment ID: {sessionId}</small>
+            </span>
+          )}
+        </p>
+        <div className="actions">
+          <Link href="/" className="btn primary">
+            View Your Space on the Grid
+          </Link>
+          <Link href="/how-it-works" className="btn secondary">
+            Learn More
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-    return () => clearTimeout(timer);
-  }, [sessionId]);
+function SuccessLoading() {
+  return (
+    <div className="content">
+      <div className="card loading">
+        <div className="spinner" />
+        <h1>Processing your payment...</h1>
+        <p>Please wait while we confirm your space claim.</p>
+      </div>
+    </div>
+  );
+}
 
+export default function SuccessPage() {
   return (
     <div className={font.className}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
@@ -36,46 +65,9 @@ export default function SuccessPage() {
           </Link>
         </div>
 
-        <div className="content">
-          {loading ? (
-            <div className="card loading">
-              <div className="spinner" />
-              <h1>Processing your payment...</h1>
-              <p>Please wait while we confirm your space claim.</p>
-            </div>
-          ) : error ? (
-            <div className="card error">
-              <div className="icon">⚠️</div>
-              <h1>Payment Error</h1>
-              <p>{error}</p>
-              <Link href="/" className="btn">
-                Return to Grid
-              </Link>
-            </div>
-          ) : (
-            <div className="card success">
-              <div className="icon">✓</div>
-              <h1>Space Claimed Successfully!</h1>
-              <p>
-                Your payment has been processed and your space is now live on the grid.
-                {sessionId && (
-                  <span className="session">
-                    <br />
-                    <small>Payment ID: {sessionId}</small>
-                  </span>
-                )}
-              </p>
-              <div className="actions">
-                <Link href="/" className="btn primary">
-                  View Your Space on the Grid
-                </Link>
-                <Link href="/how-it-works" className="btn secondary">
-                  Learn More
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
+        <Suspense fallback={<SuccessLoading />}>
+          <SuccessContent />
+        </Suspense>
 
         <footer>
           <span>© 2026 onehundred</span>
