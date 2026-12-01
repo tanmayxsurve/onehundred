@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+interface CloudflareEnv {
+  DB: D1Database;
+}
+
+interface D1Database {
+  prepare(query: string): {
+    all(): Promise<{ results: unknown[] }>;
+  };
+}
+
 export async function GET(request: NextRequest) {
   try {
     // Get the Cloudflare D1 database binding
-    const db = (request as any).env?.DB;
+    const db = (request as unknown as { env: CloudflareEnv }).env?.DB;
 
     if (!db) {
       console.error('Database not available');
