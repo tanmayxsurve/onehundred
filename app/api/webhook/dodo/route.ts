@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Webhook } from 'svix';
+import { getRequestContext } from '@cloudflare/next-on-pages';
 
 export const runtime = 'edge';
 
 /**
  * POST /api/webhook/dodo
  * Handles Dodo Payments webhooks using Svix verification
+ *
+ * IMPORTANT: Always returns 200 to prevent Dodo from retrying.
+ * Logs errors but acknowledges receipt.
  */
 export async function POST(req: NextRequest) {
   console.log('[Dodo Webhook] Received webhook request');
@@ -19,7 +23,8 @@ export async function POST(req: NextRequest) {
     console.log('[Dodo Webhook] Headers:', {
       hasId: !!svixId,
       hasTimestamp: !!svixTimestamp,
-      hasSignature: !!svixSignature
+      hasSignature: !!svixSignature,
+      payloadLength: payload.length
     });
 
     if (!svixId || !svixTimestamp || !svixSignature) {
@@ -33,7 +38,7 @@ export async function POST(req: NextRequest) {
 
     const webhookSecret = process.env.DODO_WEBHOOK_SECRET;
     if (!webhookSecret) {
-      console.error('[Dodo Webhook] DODO_WEBHOOK_SECRET not configured');
+      console.error('[Dodo Webhook] DODO_WEBHOOK_SECRET not configured in environment');
       // Return 200 to prevent Dodo from retrying - this is a configuration issue
       return NextResponse.json(
         { received: true, error: 'Webhook secret not configured' },
@@ -71,11 +76,18 @@ export async function POST(req: NextRequest) {
 
     console.log(`[Dodo Webhook] Received event: ${eventType}`);
 
-    // Get the database binding
-    // For Cloudflare Pages, DB binding is available via getBindingProxy or direct env access
-    // During development or if binding fails, we log but still accept the webhook
-    const env = (req as any).env || (req as any).context?.env;
-    const db = env?.DB;
+    // Get the database binding using the correct Cloudflare next-on-pages method
+    let db;
+    try {
+      const { env } = getRequestContext();
+      db = env.DB;
+      console.log('[Dodo Webhook] Database binding acquired successfully');
+    } catch (err) {
+      console.error('[Dodo Webhook] Failed to get request context:', err);
+      console.error('[Dodo Webhook] Event details:', { eventType, email: eventData?.customer?.email, sessionId: eventData?.session_id });
+      // Return 200 to acknowledge receipt - Dodo will not retry
+      return NextResponse.json({ received: true, warning: 'Database context unavailable - event logged only' }, { status: 200 });
+    }
 
     if (!db) {
       console.error('[Dodo Webhook] Database binding not available - webhook event will be logged but not processed');
