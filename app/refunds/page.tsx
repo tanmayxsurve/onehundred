@@ -35,13 +35,13 @@ const sections: Section[] = [
   {
     title: "4. How to ask for a refund",
     body: [
-      "Email support@onehundred.dev with your profile name, your space number, the email used to pay and your payment receipt number. Tell us briefly what went wrong; if you are using a legal right to cancel, you do not need to explain why. Never send card numbers. We may ask for extra details to confirm the purchase belongs to you.",
+      "Email survextanmay@gmail.com with your profile name, your space number, the email used to pay and your payment receipt number. Tell us briefly what went wrong; if you are using a legal right to cancel, you do not need to explain why. Never send card numbers. We may ask for extra details to confirm the purchase belongs to you.",
     ],
   },
   {
     title: "5. How refunds are paid",
     body: [
-      "Approved refunds go back to the payment method you used, through Stripe. Your bank or card provider decides how long it takes to arrive, which is outside our control. While a refund or dispute is open, your listing may be paused, and your space number stays reserved in our records.",
+      "Approved refunds go back to the payment method you used, through Dodo Payments. Your bank or card provider decides how long it takes to arrive, which is outside our control. While a refund or dispute is open, your listing may be paused, and your space number stays reserved in our records.",
     ],
   },
 ];

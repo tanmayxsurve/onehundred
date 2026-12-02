@@ -11,14 +11,14 @@ const sections: Section[] = [
   {
     title: "1. Who is responsible",
     body: [
-      "onehundred is operated by Tanmay, India. We decide how your data is used. Questions about privacy go to support@onehundred.dev.",
+      "onehundred is a digital showcase platform. We decide how your data is used. Questions about privacy go to survextanmay@gmail.com.",
     ],
   },
   {
     title: "2. What we collect",
     items: [
       "Profile details you submit: display name, website address, description, icon and any other fields you add. These are shown publicly.",
-      "Purchase details: your email, the space and price you bought, the time you accepted our terms, and payment references from Stripe. We never see or store your full card number.",
+      "Purchase details: your email, the space and price you bought, the time you accepted our terms, and payment references from Dodo Payments. We never see or store your full card number.",
       "Technical details: IP address, browser and device type, timestamps and error logs, used to keep the site secure and working.",
       "Usage statistics: aggregated page views and referrals.",
     ],
@@ -27,7 +27,7 @@ const sections: Section[] = [
     title: "3. Why we use it",
     items: [
       "To reserve your space, take payment, publish your profile and support you afterwards.",
-      "To meet tax, accounting and other legal duties.",
+      "To meet tax, accounting and other legal duties (including GST compliance in India).",
       "To protect the site, stop fraud and abuse, fix problems and understand how the service performs.",
       "To establish, exercise or defend legal claims.",
     ],
@@ -41,13 +41,13 @@ const sections: Section[] = [
   {
     title: "5. Who we share it with",
     body: [
-      "We rely on trusted companies to run the service, including Stripe for payments, Cloudflare for hosting, and Supabase for storing data. They handle data only for these purposes and under their own terms and safeguards. We do not sell your personal data.",
+      "We rely on trusted companies to run the service, including Dodo Payments for payments, Cloudflare for hosting, and D1 for storing data. They handle data only for these purposes and under their own terms and safeguards. We do not sell your personal data.",
     ],
   },
   {
     title: "6. Data leaving your region",
     body: [
-      "Some of these companies may handle data outside the country or region where you live. When that happens, we make sure a lawful protection is in place, such as an official adequacy decision or standard contractual clauses.",
+      "Some of these companies may handle data outside the country or region where you live. When that happens, we ensure a lawful protection is in place, such as official adequacy decisions or standard contractual clauses.",
     ],
   },
   {
@@ -59,7 +59,7 @@ const sections: Section[] = [
   {
     title: "8. Your rights",
     body: [
-      "Depending on where you live, you may ask to see, correct, delete, restrict or move your data, or object to how we use it. You can also complain to your local data protection authority. To make a request, email support@onehundred.dev. We may need to confirm you are the owner of the profile or data before acting.",
+      "Depending on where you live, you may ask to see, correct, delete, restrict or move your data, or object to how we use it. You can also complain to your local data protection authority. To make a request, email survextanmay@gmail.com. We may need to confirm you are the owner of the profile or data before acting.",
     ],
   },
   {

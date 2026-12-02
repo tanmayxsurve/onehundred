@@ -227,11 +227,9 @@ export default function Page() {
                   );
                 return (
                   <div key={n} className="sp" role="listitem" style={style}>
-                    <span className="n">{pad(n)}</span>
                     <svg className="lock" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M12 1C9.24 1 7 3.24 7 6v2H5c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2h-2V6c0-2.76-2.24-5-5-5zm0 2c1.66 0 3 1.34 3 3v2H9V6c0-1.66 1.34-3 3-3zm-1 10h2v3h-2z" />
                     </svg>
-                    <span className="p">${priceOf(n)}</span>
                   </div>
                 );
               })

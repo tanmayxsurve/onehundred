@@ -8,7 +8,7 @@ const sections: { title: string; body: string[]; note?: string }[] = [
   {
     title: "1. Who we are",
     body: [
-      "onehundred is run by Tanmay, based at India. For support or legal questions, write to support@onehundred.dev.",
+      "onehundred is a digital showcase platform. For support or legal questions, write to survextanmay@gmail.com.",
     ],
   },
   {
@@ -28,7 +28,7 @@ const sections: { title: string; body: string[]; note?: string }[] = [
     title: "4. Pricing and payment",
     body: [
       "The price shown for the next space is the full amount you pay, in US dollars. The price goes up by $5 with each space sold, and we will never charge more than the price shown at checkout.",
-      "Payments are handled by Stripe. Any applicable taxes are shown at checkout or on your receipt.",
+      "Payments are handled by Dodo Payments. Any applicable taxes (including GST) are shown at checkout and on your receipt.",
     ],
   },
   {
@@ -65,7 +65,7 @@ const sections: { title: string; body: string[]; note?: string }[] = [
   {
     title: "10. Governing law and contact",
     body: [
-      "These terms follow the laws of India, without removing any mandatory protections you have where you live. If something goes wrong, please email support@onehundred.dev first so we can try to sort it out before any formal dispute.",
+      "These terms follow the laws of India, without removing any mandatory protections you have where you live. If something goes wrong, please email survextanmay@gmail.com first so we can try to sort it out before any formal dispute.",
     ],
   },
 ];
