@@ -1,10 +1,11 @@
-// Use system fonts instead of Google Fonts to avoid Next.js 15.5.2 font loader bugs
-// in Cloudflare Pages build environment
-
+// Mock font object to avoid Next.js 15.5.2 Google Fonts loader bug
+// Font is loaded via Google Fonts link in root layout instead
+// Apply 'Bricolage Grotesque' font family via className
 export const bricolageGrotesque = {
   className: "",
   style: {
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif",
+    fontFamily: "'Bricolage Grotesque', system-ui, -apple-system, sans-serif",
   },
 };
+
 
