@@ -24,15 +24,20 @@ export async function GET(request: NextRequest) {
     fullUrl: request.url,
   });
 
-  // Get the home URL (grid page) - use proper URL construction
+  // Redirect to success page with payment details
   const homeUrl = new URL(request.url).origin;
-  const redirectUrl = `${homeUrl}/`;
+  const redirectUrl = new URL(`${homeUrl}/success`);
 
-  console.log('[Checkout Success] ✅ Redirecting to:', redirectUrl);
+  // Pass through any query params
+  if (sessionId) redirectUrl.searchParams.set('session_id', sessionId);
+  if (paymentId) redirectUrl.searchParams.set('payment_id', paymentId);
+  if (status) redirectUrl.searchParams.set('status', status);
+
+  console.log('[Checkout Success] ✅ Redirecting to:', redirectUrl.toString());
 
   // Use server-side redirect instead of HTML meta refresh
   // This is more reliable than client-side JavaScript redirect
-  return NextResponse.redirect(redirectUrl, {
+  return NextResponse.redirect(redirectUrl.toString(), {
     status: 302,
   });
 }

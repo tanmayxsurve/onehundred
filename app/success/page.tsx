@@ -1,5 +1,6 @@
 "use client";
 import { Suspense } from "react";
+import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Bricolage_Grotesque } from "next/font/google";
@@ -9,6 +10,17 @@ const font = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "7
 function SuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
+  const [redirecting, setRedirecting] = React.useState(false);
+
+  React.useEffect(() => {
+    // Auto-redirect to home after 3 seconds
+    const timer = setTimeout(() => {
+      setRedirecting(true);
+      window.location.href = "/";
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className="content">
@@ -26,12 +38,13 @@ function SuccessContent() {
         </p>
         <div className="actions">
           <Link href="/" className="btn primary">
-            View Your Space on the Grid
+            {redirecting ? "Redirecting..." : "View Your Space on the Grid"}
           </Link>
           <Link href="/how-it-works" className="btn secondary">
             Learn More
           </Link>
         </div>
+        <p className="auto-redirect-text">Automatically redirecting in 3 seconds...</p>
       </div>
     </div>
   );
@@ -125,6 +138,8 @@ a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn.primary:hover{background:var(--green-deep)}
 .btn.secondary{background:transparent;color:var(--ink)}
 .btn.secondary:hover{background:var(--ink);color:var(--paper)}
+.auto-redirect-text{margin-top:16px;font-size:12px;color:var(--muted);text-align:center;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:0.7}50%{opacity:1}}
 
 footer{margin-top:auto;padding-top:18px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:clamp(15px,1.5vw,18px);color:var(--muted)}
 footer .links{display:flex;gap:16px}
