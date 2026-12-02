@@ -50,12 +50,18 @@ export async function POST(request: NextRequest) {
     // Get Dodo client
     const dodoClient = getDodoClient();
 
+    // Calculate quantity based on price (Dodo product is $5, so quantity = price / 5)
+    // This is a workaround since Dodo doesn't support dynamic pricing
+    const quantity = Math.ceil(body.price / 5);
+
+    console.log('[Checkout] Price:', body.price, 'Quantity:', quantity);
+
     // Create checkout session using official SDK
     const response = await dodoClient.checkoutSessions.create({
       product_cart: [
         {
           product_id: productId,
-          quantity: 1,
+          quantity: quantity,
         }
       ],
       success_url: `${siteUrl}/api/checkout/success`,
@@ -66,6 +72,7 @@ export async function POST(request: NextRequest) {
         url: body.url,
         description: body.description || '',
         icon: body.icon || '',
+        price: body.price.toString(), // Store actual price in metadata
       },
     });
 
