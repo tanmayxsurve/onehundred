@@ -27,8 +27,9 @@ export async function POST(request: NextRequest) {
     // Get Dodo client
     const dodoClient = getDodoClient();
 
-    // Get site URL for redirect
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://onehundred.dev';
+    // Get site URL for redirect - use production URL in production
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
+                    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://onehundred.dev');
 
     // Get product ID from environment
     const productId = process.env.DODO_PRODUCT_ID;

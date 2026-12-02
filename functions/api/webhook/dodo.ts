@@ -54,9 +54,25 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     }
 
     console.log('[Dodo Webhook] Starting signature verification');
+    console.log('[Dodo Webhook] Secret check:', {
+      exists: !!webhookSecret,
+      length: webhookSecret.length,
+      prefix: webhookSecret.substring(0, 7),
+      suffix: webhookSecret.substring(webhookSecret.length - 5)
+    });
 
     // Verify webhook signature using Svix
-    const wh = new Webhook(webhookSecret);
+    let wh;
+    try {
+      wh = new Webhook(webhookSecret);
+      console.log('[Dodo Webhook] Webhook instance created successfully');
+    } catch (constructErr) {
+      console.error('[Dodo Webhook] Failed to create Webhook instance:', constructErr);
+      return new Response(
+        JSON.stringify({ received: true, error: 'Webhook configuration error' }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
 
     let event: any;
     try {
