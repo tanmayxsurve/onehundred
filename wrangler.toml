@@ -8,8 +8,9 @@ binding = "DB"
 database_name = "onehundred_spaces"
 database_id = "4ca858ec-4720-4e47-9c7a-2918dde9541d"
 
-# Environment variables must be set in Cloudflare Pages dashboard
-# Settings > Environment variables
-# - DODO_WEBHOOK_SECRET: whsec_... (from Dodo dashboard)
-# - DODO_SECRET_KEY: dodo_test_... or dodo_live_...
+# Environment variables and secrets must be set via Cloudflare Pages dashboard
+# Settings > Environment variables (not secrets!)
+# - NEXT_PUBLIC_SITE_URL: https://onehundred-5qd.pages.dev
+# - DODO_SECRET_KEY: dodo_test_...
 # - DODO_PRODUCT_ID: pdt_...
+# - DODO_WEBHOOK_SECRET: whsec_... (can be set as secret)
