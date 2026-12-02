@@ -11,7 +11,8 @@
   --green-deep: #145A37;
 
   /* Typography scale */
-  --font-family: var(--font-bricolage), sans-serif;
+  --font-bricolage: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-family: var(--font-bricolage);
 
   color-scheme: light;
   box-sizing: border-box;
