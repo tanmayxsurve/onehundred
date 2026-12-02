@@ -1,9 +1,7 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
-import { Bricolage_Grotesque } from "next/font/google";
+import { bricolageGrotesque } from "@/lib/fonts";
 import { useSearchParams } from "next/navigation";
-
-const font = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "700", "800"] });
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -134,7 +132,7 @@ function CheckoutContent() {
 
 export default function CheckoutPage() {
   return (
-    <div className={font.className} style={{ height: "100vh" }}>
+    <div className={bricolageGrotesque.className} style={{ height: "100vh" }}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <Suspense fallback={<div className="container"><div className="checkout-card"><div className="content"><h1>Loading...</h1></div></div></div>}>
         <CheckoutContent />

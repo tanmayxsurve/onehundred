@@ -3,9 +3,7 @@ import { Suspense } from "react";
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Bricolage_Grotesque } from "next/font/google";
-
-const font = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "700", "800"] });
+import { bricolageGrotesque } from "@/lib/fonts";
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -64,7 +62,7 @@ function SuccessLoading() {
 
 export default function SuccessPage() {
   return (
-    <div className={font.className}>
+    <div className={bricolageGrotesque.className}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="page">
         <div className="top">

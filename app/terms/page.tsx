@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { bricolageGrotesque } from "@/lib/fonts";
 
 export const metadata: Metadata = { title: "Terms of Service — onehundred" };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
-
-const font = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "700", "800"] });
 
 const sections: { title: string; body: string[]; note?: string }[] = [
   {
@@ -105,7 +103,7 @@ footer a{color:var(--muted);text-decoration:underline}
 
 export default function TermsPage() {
   return (
-    <div className={font.className}>
+    <div className={bricolageGrotesque.className}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="page">
         <div className="top">

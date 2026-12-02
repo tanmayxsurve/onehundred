@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { bricolageGrotesque } from "@/lib/fonts";
 
 export const metadata: Metadata = { title: "Privacy Policy — onehundred" };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-const font = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "700", "800"] });
 
 type Section = { title: string; intro?: string; items?: string[]; body?: string[] };
 
@@ -110,7 +109,7 @@ footer a{color:var(--muted);text-decoration:underline}
 
 export default function PrivacyPage() {
   return (
-    <div className={font.className}>
+    <div className={bricolageGrotesque.className}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="page">
         <div className="top">

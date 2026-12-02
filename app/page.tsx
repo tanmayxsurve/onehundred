@@ -3,9 +3,8 @@
 import { useLayoutEffect, useRef, useState, useEffect } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { Bricolage_Grotesque } from "next/font/google";
+import { bricolageGrotesque } from "@/lib/fonts";
 
-const font = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "700", "800"] });
 
 // ---- config ----
 const TOTAL = 100;
@@ -164,7 +163,7 @@ export default function Page() {
   const t = tip ? sold[tip.n] : null;
 
   return (
-    <div className={`root ${font.className}`}>
+    <div className={`root ${bricolageGrotesque.className}`}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="shell">
         <header className="head">

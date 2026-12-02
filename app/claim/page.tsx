@@ -1,8 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Bricolage_Grotesque } from "next/font/google";
+import { bricolageGrotesque } from "@/lib/fonts";
 
-const font = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "700", "800"] });
 
 const START_PRICE = 5;
 const STEP = 5;
@@ -129,7 +128,7 @@ export default function ClaimPage() {
   const step = !profile ? 1 : 2;
 
   return (
-    <div className={font.className}>
+    <div className={bricolageGrotesque.className}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="page">
         <div className="top">
