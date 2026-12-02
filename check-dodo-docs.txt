@@ -1,0 +1,34 @@
+DODO PAYMENTS CHECKOUT FLOW ISSUE:
+
+The user is stuck at: https://test.checkout.dodopayments.com/status/Lh6OdhOh
+
+This means:
+1. Payment was processed successfully
+2. Dodo sent the user to the success_url 
+3. But the success_url redirect is NOT working
+
+THE REAL ISSUE:
+- You're setting success_url in /api/checkout 
+- But Dodo is NOT redirecting to it
+- Instead it's showing a status page
+
+WHY?
+Looking at the checkout API:
+  successUrl: `${siteUrl}/api/checkout/success`
+
+The /api/checkout/success route just does:
+  return NextResponse.redirect(homeUrl, 302)
+
+But this is ASYNC and might not be working in Next.js edge runtime!
+
+SOLUTION:
+Instead of redirecting in the route handler, we should:
+1. Return a simple 200 response that tells Dodo "OK, payment handled"
+2. Let the CLIENT-SIDE handle the redirect (since it's already on the checkout page)
+3. OR: Use a fully client-rendered success page
+
+DODO DOCS SAY:
+The success_url is called WITH query parameters:
+  ?session_id=...&payment_id=...&status=completed&email=...
+
+But our route is just ignoring them and trying to redirect!
