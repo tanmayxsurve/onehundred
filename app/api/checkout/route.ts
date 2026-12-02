@@ -43,25 +43,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('[Checkout] Creating session for space:', body.space);
+    console.log('[Checkout] Creating session for space:', body.space, 'Price:', body.price);
     console.log('[Checkout] Site URL:', siteUrl);
     console.log('[Checkout] Success URL:', `${siteUrl}/api/checkout/success`);
 
     // Get Dodo client
     const dodoClient = getDodoClient();
 
-    // Calculate quantity based on price (Dodo product is $5, so quantity = price / 5)
-    // This is a workaround since Dodo doesn't support dynamic pricing
-    const quantity = Math.ceil(body.price / 5);
-
-    console.log('[Checkout] Price:', body.price, 'Quantity:', quantity);
-
-    // Create checkout session using official SDK
+    // Create checkout session with custom amount override
+    // Dodo's amount parameter allows us to override the product price per checkout
+    // amount is in minor units (cents), so $45 = 4500
     const response = await dodoClient.checkoutSessions.create({
       product_cart: [
         {
           product_id: productId,
-          quantity: quantity,
+          quantity: 1,
+          amount: body.price * 100, // Convert to minor units (cents)
         }
       ],
       success_url: `${siteUrl}/api/checkout/success`,
@@ -72,7 +69,6 @@ export async function POST(request: NextRequest) {
         url: body.url,
         description: body.description || '',
         icon: body.icon || '',
-        price: body.price.toString(), // Store actual price in metadata
       },
     });
 
