@@ -1,5 +1,1 @@
-{
-  "version": 1,
-  "include": ["/api/*"],
-  "exclude": ["/_next/*", "/static/*", "/*.html", "/*.ico", "/*.png", "/*.jpg", "/*.css", "/*.js"]
-}
+{"version":1,"description":"Built with @cloudflare/next-on-pages@1.13.16.","include":["/api/*"],"exclude":["/_next/static/*"]}

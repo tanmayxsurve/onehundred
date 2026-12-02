@@ -6,16 +6,25 @@ export const runtime = 'edge';
 /**
  * POST /api/webhook/dodo
  * Official Dodo Payments webhook handler using the Dodo SDK
- * Follows: https://docs.dodopayments.com/developer-resources/webhooks
+ * Webhook structure for payment.succeeded:
+ * {
+ *   business_id: string,
+ *   type: 'payment.succeeded',
+ *   timestamp: string,
+ *   data: {
+ *     payment_id: string,
+ *     customer: { email: string, ... },
+ *     metadata: { space, name, url, description },
+ *     ...
+ *   }
+ * }
  */
 export async function POST(request: NextRequest) {
   console.log('[Webhook] ============================================');
   console.log('[Webhook] New webhook received at:', new Date().toISOString());
 
   try {
-    // Initialize Dodo Payments client with webhook key
     const webhookKey = process.env.DODO_WEBHOOK_SECRET;
-    const secretKey = process.env.DODO_SECRET_KEY;
 
     if (!webhookKey) {
       console.error('[Webhook] ❌ DODO_WEBHOOK_SECRET not configured');
@@ -25,19 +34,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!secretKey) {
-      console.error('[Webhook] ❌ DODO_SECRET_KEY not configured');
-      return NextResponse.json(
-        { received: true, error: 'API key not configured' },
-        { status: 200 }
-      );
-    }
-
-    const client = new DodoPayments({
-      bearerToken: secretKey,
-      webhookKey: webhookKey,
-    });
-
     // Get raw body and headers
     const rawBody = await request.text();
     const headers: Record<string, string> = {
@@ -46,81 +42,102 @@ export async function POST(request: NextRequest) {
       'webhook-timestamp': request.headers.get('webhook-timestamp') || '',
     };
 
-    console.log('[Webhook] Headers:', {
-      id: headers['webhook-id'].substring(0, 15),
-      timestamp: headers['webhook-timestamp'],
+    console.log('[Webhook] Headers received:', {
+      hasId: !!headers['webhook-id'],
       hasSignature: !!headers['webhook-signature'],
+      hasTimestamp: !!headers['webhook-timestamp'],
       bodyLength: rawBody.length,
+    });
+
+    // Initialize client for webhook verification ONLY
+    const client = new DodoPayments({
+      webhookKey: webhookKey,
     });
 
     // Verify and unwrap webhook using official SDK
     let event: any;
     try {
-      event = client.webhooks.unwrap(rawBody, { headers });
+      event = client.webhooks.unwrap(rawBody, {
+        headers,
+        key: webhookKey
+      });
       console.log('[Webhook] ✅ Signature verified successfully');
     } catch (err) {
       console.error('[Webhook] ❌ Signature verification failed');
       console.error('[Webhook] Error:', err instanceof Error ? err.message : String(err));
+
+      // Log raw body for debugging
+      console.error('[Webhook] Raw body preview:', rawBody.substring(0, 300));
+
       return NextResponse.json(
         { received: true, error: 'Invalid signature' },
         { status: 200 }
       );
     }
 
+    console.log('[Webhook] ============ FULL EVENT STRUCTURE ============');
+    console.log('[Webhook]', JSON.stringify(event, null, 2));
+    console.log('[Webhook] ================================================');
+
     const eventType = event?.type;
-    const eventData = event?.data || event;
+    const paymentData = event?.data; // This is the Payment object
 
     console.log('[Webhook] Event type:', eventType);
-    console.log('[Webhook] Event data keys:', Object.keys(eventData || {}));
 
     // Handle only payment.succeeded events
     if (eventType !== 'payment.succeeded') {
-      console.log('[Webhook] ℹ️  Skipping event type:', eventType);
+      console.log('[Webhook] ℹ️  Skipping event type (not payment.succeeded):', eventType);
       return NextResponse.json({ received: true });
     }
 
-    // Extract payment details from the event
-    // The structure depends on what Dodo sends - log it all first
-    console.log('[Webhook] Full event data:', JSON.stringify(eventData, null, 2));
+    // Extract payment details - paymentData is the Payment object
+    const paymentId = paymentData?.payment_id;
+    const email = paymentData?.customer?.email;
+    const metadata = paymentData?.metadata || {};
 
-    const email = eventData?.customer?.email || eventData?.email;
-    const paymentId = eventData?.payment_id || eventData?.id;
-    const sessionId = eventData?.session_id || eventData?.checkout_session_id;
-
-    // Metadata contains our custom fields
-    const metadata = eventData?.metadata || {};
+    // Our custom metadata fields
     const spaceId = metadata?.space;
     const name = metadata?.name || 'Unknown';
     const url = metadata?.url || '';
     const description = metadata?.description || '';
 
-    console.log('[Webhook] Extracted fields:', {
-      email,
+    console.log('[Webhook] Extracted data:', {
       paymentId,
-      sessionId,
+      email,
       spaceId,
       name,
       url,
+      description,
     });
+
+    // Validate required fields
+    if (!paymentId) {
+      console.error('[Webhook] ❌ Missing payment_id');
+      return NextResponse.json({
+        received: true,
+        error: 'Missing payment_id'
+      });
+    }
 
     if (!spaceId) {
       console.error('[Webhook] ❌ Missing space ID in metadata');
+      console.error('[Webhook] Metadata received:', metadata);
       return NextResponse.json({
         received: true,
         error: 'Missing space ID in metadata'
       });
     }
 
-    if (!email) {
-      console.error('[Webhook] ⚠️  Missing email - continuing anyway');
-    }
-
-    console.log(`[Webhook] 📝 Claiming space ${spaceId} for ${email || 'unknown email'}`);
+    console.log(`[Webhook] 📝 Processing payment ${paymentId} for space ${spaceId}`);
 
     // Update database via internal API
     try {
       const baseUrl = request.url.split('/api/webhook')[0];
-      const updateResponse = await fetch(`${baseUrl}/api/db/update-space`, {
+      const dbUrl = `${baseUrl}/api/db/update-space`;
+
+      console.log('[Webhook] Calling DB update:', dbUrl);
+
+      const updateResponse = await fetch(dbUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -133,28 +150,44 @@ export async function POST(request: NextRequest) {
           owner_link: url,
           owner_description: description,
           dodo_payment_id: paymentId,
-          dodo_session_id: sessionId,
+          dodo_session_id: null, // We don't have session_id in webhook
           owner_email: email || null,
         }),
       });
+
+      console.log('[Webhook] DB response status:', updateResponse.status);
+
+      if (!updateResponse.ok) {
+        const errorText = await updateResponse.text();
+        console.error('[Webhook] ❌ Database update request failed:', updateResponse.status);
+        console.error('[Webhook] Response:', errorText.substring(0, 500));
+        throw new Error(`Database update failed with status ${updateResponse.status}: ${errorText}`);
+      }
 
       const updateResult = await updateResponse.json();
 
       if (updateResult.success) {
         console.log(`[Webhook] ✅ Space ${spaceId} claimed successfully`);
+        console.log(`[Webhook] Database changes:`, updateResult.changes);
       } else {
-        console.error('[Webhook] ❌ Database update failed:', updateResult.error);
+        console.error('[Webhook] ❌ Database update API returned error:', updateResult.error);
+        throw new Error(updateResult.error);
       }
     } catch (dbError) {
-      console.error('[Webhook] ❌ Failed to update database:', dbError);
+      console.error('[Webhook] ❌ Failed to update database:', dbError instanceof Error ? dbError.message : String(dbError));
+      // Still return success to Dodo to avoid retries, but log the error
+      return NextResponse.json({
+        received: true,
+        error: 'Database update failed',
+        details: dbError instanceof Error ? dbError.message : String(dbError)
+      });
     }
 
     console.log('[Webhook] ✅ Webhook processed successfully');
     return NextResponse.json({ received: true, success: true });
 
   } catch (error) {
-    console.error('[Webhook] ❌ Fatal error:', error);
-    console.error('[Webhook] Error details:', error instanceof Error ? error.message : String(error));
+    console.error('[Webhook] ❌ Fatal error:', error instanceof Error ? error.message : String(error));
 
     return NextResponse.json(
       {
