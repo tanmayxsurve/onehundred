@@ -1,14 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Bricolage_Grotesque } from "next/font/google";
 
 const font = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "700", "800"] });
 
-const SPACE = 1;
 const START_PRICE = 5;
 const STEP = 5;
-const price = START_PRICE + (SPACE - 1) * STEP;
-const nextPrice = price + STEP;
 const pad = (n: number) => String(n).padStart(3, "0");
 
 type Profile = { url: string; name: string; description: string; icon: string };
@@ -31,6 +28,38 @@ export default function ClaimPage() {
   const [paying, setPaying] = useState(false);
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
+  const [nextSpace, setNextSpace] = useState<number>(1);
+  const [spacesLoading, setSpacesLoading] = useState(true);
+
+  // Fetch the next available space on mount
+  useEffect(() => {
+    async function fetchNextSpace() {
+      try {
+        const response = await fetch('/api/spaces', { cache: 'no-store' });
+        const data = await response.json();
+        const spaces = Array.isArray(data) ? data : data.results || [];
+
+        // Find first available space
+        for (let i = 1; i <= 100; i++) {
+          const space = spaces.find((s: any) => s.id === i);
+          if (!space || space.status === 'available') {
+            setNextSpace(i);
+            break;
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching spaces:', error);
+        setNextSpace(1);
+      } finally {
+        setSpacesLoading(false);
+      }
+    }
+
+    fetchNextSpace();
+  }, []);
+
+  const price = START_PRICE + (nextSpace - 1) * STEP;
+  const nextPrice = price + STEP;
 
   async function build() {
     setError("");
@@ -66,7 +95,7 @@ export default function ClaimPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          space: pad(SPACE),
+          space: pad(nextSpace),
           name: profile.name,
           url: profile.url,
           email: profile.email,
@@ -119,11 +148,11 @@ export default function ClaimPage() {
           </nav>
         </div>
 
-        <p className="eyebrow">CLAIM SPACE {pad(SPACE)}</p>
+        <p className="eyebrow">CLAIM SPACE {pad(nextSpace)}</p>
         <h1>{profile ? "Check your profile" : "Add your website"}</h1>
 
         <div className="stats">
-          <div><small>SPACE</small><b>{pad(SPACE)}</b></div>
+          <div><small>SPACE</small><b>{pad(nextSpace)}</b></div>
           <div><small>YOU PAY ONCE</small><b>${price}</b></div>
           <div><small>NEXT SPACE</small><b className="g">${nextPrice}</b></div>
         </div>
@@ -170,8 +199,8 @@ export default function ClaimPage() {
                   </span>
                 </label>
 
-                <button className="cta" type="button" onClick={pay} disabled={!agree || paying || !profile.name.trim()}>
-                  {paying ? "REDIRECTING…" : `CLAIM SPACE ${pad(SPACE)} · PAY $${price}`} <span aria-hidden="true">→</span>
+                <button className="cta" type="button" onClick={pay} disabled={!agree || paying || !profile.name.trim() || spacesLoading}>
+                  {paying ? "REDIRECTING…" : `CLAIM SPACE ${pad(nextSpace)} · PAY $${price}`} <span aria-hidden="true">→</span>
                 </button>
               </div>
             )}
@@ -185,10 +214,10 @@ export default function ClaimPage() {
                 {profile ? (
                   <img src={profile.icon} alt="" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
                 ) : (
-                  <span>{pad(SPACE)}</span>
+                  <span>{pad(nextSpace)}</span>
                 )}
               </div>
-              <p className="sp">SPACE {pad(SPACE)}</p>
+              <p className="sp">SPACE {pad(nextSpace)}</p>
               <h3>{profile?.name || "Your name"}</h3>
               <p className="d">{profile?.description || "Your description will appear here once we read your site."}</p>
               <div className="meta">
