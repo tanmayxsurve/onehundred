@@ -65,6 +65,7 @@ export async function POST(request: NextRequest) {
         name: body.name,
         url: body.url,
         description: body.description || '',
+        icon: body.icon || '',
       },
     });
 

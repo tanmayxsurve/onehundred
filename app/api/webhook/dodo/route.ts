@@ -112,6 +112,7 @@ export async function POST(request: NextRequest) {
     const name = metadata?.name || 'Unknown';
     const url = metadata?.url || '';
     const description = metadata?.description || '';
+    const icon = metadata?.icon || null;
 
     console.log('[Webhook] Extracted data:', {
       paymentId,
@@ -120,6 +121,7 @@ export async function POST(request: NextRequest) {
       name,
       url,
       description,
+      icon,
     });
 
     // Validate required fields
@@ -161,6 +163,7 @@ export async function POST(request: NextRequest) {
           owner_name: name,
           owner_link: url,
           owner_description: description,
+          owner_icon: icon,
           dodo_payment_id: paymentId,
           dodo_session_id: null, // We don't have session_id in webhook
           owner_email: email || null,

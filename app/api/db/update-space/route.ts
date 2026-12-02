@@ -29,6 +29,7 @@ export async function POST(req: NextRequest) {
       owner_name,
       owner_link,
       owner_description,
+      owner_icon,
       dodo_payment_id,
       dodo_session_id,
       owner_email
@@ -63,6 +64,7 @@ export async function POST(req: NextRequest) {
             owner_name = ?,
             owner_link = ?,
             owner_description = ?,
+            owner_icon = ?,
             claimed_at = datetime('now'),
             dodo_payment_id = ?,
             dodo_session_id = ?,
@@ -73,6 +75,7 @@ export async function POST(req: NextRequest) {
         owner_name,
         owner_link,
         owner_description,
+        owner_icon,
         dodo_payment_id,
         dodo_session_id,
         owner_email,

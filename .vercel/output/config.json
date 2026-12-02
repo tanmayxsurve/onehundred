@@ -127,7 +127,7 @@
       "handle": "hit"
     },
     {
-      "src": "/_next/static/(?:[^/]+/pages|pages|chunks|runtime|css|image|media|VxAZdRNrOG4e9ZcZ_zfTo)/.+",
+      "src": "/_next/static/(?:[^/]+/pages|pages|chunks|runtime|css|image|media|LFvbAbT7a9J6XcbnwhpTm)/.+",
       "headers": {
         "cache-control": "public,max-age=31536000,immutable"
       },
