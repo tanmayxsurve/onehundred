@@ -24,37 +24,42 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get Dodo client
-    const dodoClient = getDodoClient();
-
-    // Get site URL for redirect - use production URL in production
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
-                    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://onehundred.dev');
-
-    console.log('[Checkout] Site URL determination:', {
-      NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
-      VERCEL_URL: process.env.VERCEL_URL,
-      finalSiteUrl: siteUrl,
-      successUrl: `${siteUrl}/api/checkout/success`,
-      cancelUrl: `${siteUrl}/`,
-    });
-
-    // Get product ID from environment
+    // Validate environment variables
     const productId = process.env.DODO_PRODUCT_ID;
     if (!productId) {
+      console.error('[Checkout] ❌ DODO_PRODUCT_ID not configured');
       return NextResponse.json(
         { error: 'DODO_PRODUCT_ID not configured' },
         { status: 500 }
       );
     }
 
-    // Create Dodo checkout session with the product ID
-    const { sessionId, checkoutUrl } = await dodoClient.createCheckoutSession({
-      productId: productId,
-      spaceNumber: body.space,
-      price: body.price,
-      successUrl: `${siteUrl}/api/checkout/success`,
-      cancelUrl: `${siteUrl}/`,
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    if (!siteUrl) {
+      console.error('[Checkout] ❌ NEXT_PUBLIC_SITE_URL not configured');
+      return NextResponse.json(
+        { error: 'Site URL not configured' },
+        { status: 500 }
+      );
+    }
+
+    console.log('[Checkout] Creating session for space:', body.space);
+    console.log('[Checkout] Site URL:', siteUrl);
+    console.log('[Checkout] Success URL:', `${siteUrl}/api/checkout/success`);
+
+    // Get Dodo client
+    const dodoClient = getDodoClient();
+
+    // Create checkout session using official SDK
+    const response = await dodoClient.checkoutSessions.create({
+      product_cart: [
+        {
+          product_id: productId,
+          quantity: 1,
+        }
+      ],
+      success_url: `${siteUrl}/api/checkout/success`,
+      cancel_url: `${siteUrl}/claim`,
       metadata: {
         space: body.space,
         name: body.name,
@@ -63,15 +68,17 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    console.log('[Checkout] ✅ Session created:', response.session_id);
+
     return NextResponse.json({
       success: true,
-      sessionId,
-      checkoutUrl,
+      sessionId: response.session_id,
+      checkoutUrl: response.checkout_url,
       message: 'Checkout session created'
     });
 
   } catch (error) {
-    console.error('Checkout error:', error);
+    console.error('[Checkout] ❌ Error:', error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to create checkout session' },
       { status: 500 }

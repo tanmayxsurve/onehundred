@@ -10,11 +10,11 @@ export const runtime = 'edge';
 export async function POST(req: NextRequest) {
   try {
     // Simple authentication check - must be from webhook
-    const webhookSecret = req.headers.get('X-Webhook-Secret');
+    const internalSecret = req.headers.get('X-Internal-Secret');
     const expectedSecret = process.env.DODO_WEBHOOK_SECRET;
 
-    if (!webhookSecret || webhookSecret !== expectedSecret) {
-      console.error('[DB API] Unauthorized: Invalid webhook secret');
+    if (!internalSecret || internalSecret !== expectedSecret) {
+      console.error('[DB API] Unauthorized: Invalid internal secret');
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }

@@ -15,6 +15,7 @@ export async function POST(request: NextRequest) {
   try {
     // Initialize Dodo Payments client with webhook key
     const webhookKey = process.env.DODO_WEBHOOK_SECRET;
+    const secretKey = process.env.DODO_SECRET_KEY;
 
     if (!webhookKey) {
       console.error('[Webhook] ❌ DODO_WEBHOOK_SECRET not configured');
@@ -24,14 +25,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!secretKey) {
+      console.error('[Webhook] ❌ DODO_SECRET_KEY not configured');
+      return NextResponse.json(
+        { received: true, error: 'API key not configured' },
+        { status: 200 }
+      );
+    }
+
     const client = new DodoPayments({
-      bearerToken: process.env.DODO_SECRET_KEY || '',
+      bearerToken: secretKey,
       webhookKey: webhookKey,
     });
 
     // Get raw body and headers
     const rawBody = await request.text();
-    const headers = {
+    const headers: Record<string, string> = {
       'webhook-id': request.headers.get('webhook-id') || '',
       'webhook-signature': request.headers.get('webhook-signature') || '',
       'webhook-timestamp': request.headers.get('webhook-timestamp') || '',
@@ -40,7 +49,7 @@ export async function POST(request: NextRequest) {
     console.log('[Webhook] Headers:', {
       id: headers['webhook-id'].substring(0, 15),
       timestamp: headers['webhook-timestamp'],
-      signature: headers['webhook-signature'].substring(0, 20) + '...',
+      hasSignature: !!headers['webhook-signature'],
       bodyLength: rawBody.length,
     });
 
@@ -62,12 +71,7 @@ export async function POST(request: NextRequest) {
     const eventData = event?.data || event;
 
     console.log('[Webhook] Event type:', eventType);
-    console.log('[Webhook] Event data:', {
-      payment_id: eventData?.payment_id,
-      session_id: eventData?.session_id,
-      email: eventData?.customer?.email,
-      metadata: eventData?.metadata,
-    });
+    console.log('[Webhook] Event data keys:', Object.keys(eventData || {}));
 
     // Handle only payment.succeeded events
     if (eventType !== 'payment.succeeded') {
@@ -75,40 +79,52 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    // Extract payment details
+    // Extract payment details from the event
+    // The structure depends on what Dodo sends - log it all first
+    console.log('[Webhook] Full event data:', JSON.stringify(eventData, null, 2));
+
     const email = eventData?.customer?.email || eventData?.email;
-    const sessionId = eventData?.session_id || eventData?.payment_id;
-    const paymentId = eventData?.payment_id;
+    const paymentId = eventData?.payment_id || eventData?.id;
+    const sessionId = eventData?.session_id || eventData?.checkout_session_id;
 
-    let spaceId = eventData?.metadata?.space;
-    const name = eventData?.metadata?.name || 'Unknown';
-    const url = eventData?.metadata?.url || '';
-    const description = eventData?.metadata?.description || '';
+    // Metadata contains our custom fields
+    const metadata = eventData?.metadata || {};
+    const spaceId = metadata?.space;
+    const name = metadata?.name || 'Unknown';
+    const url = metadata?.url || '';
+    const description = metadata?.description || '';
 
-    console.log('[Webhook] Extracted:', {
+    console.log('[Webhook] Extracted fields:', {
       email,
-      sessionId,
       paymentId,
+      sessionId,
       spaceId,
       name,
       url,
     });
 
-    if (!email || !sessionId || !spaceId) {
-      console.error('[Webhook] ❌ Missing required fields');
-      return NextResponse.json({ received: true });
+    if (!spaceId) {
+      console.error('[Webhook] ❌ Missing space ID in metadata');
+      return NextResponse.json({
+        received: true,
+        error: 'Missing space ID in metadata'
+      });
     }
 
-    console.log(`[Webhook] 📝 Claiming space ${spaceId} for ${email}`);
+    if (!email) {
+      console.error('[Webhook] ⚠️  Missing email - continuing anyway');
+    }
 
-    // Update database
+    console.log(`[Webhook] 📝 Claiming space ${spaceId} for ${email || 'unknown email'}`);
+
+    // Update database via internal API
     try {
       const baseUrl = request.url.split('/api/webhook')[0];
       const updateResponse = await fetch(`${baseUrl}/api/db/update-space`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Webhook-Secret': webhookKey,
+          'X-Internal-Secret': webhookKey,
         },
         body: JSON.stringify({
           spaceId: parseInt(spaceId),
@@ -118,7 +134,7 @@ export async function POST(request: NextRequest) {
           owner_description: description,
           dodo_payment_id: paymentId,
           dodo_session_id: sessionId,
-          owner_email: email,
+          owner_email: email || null,
         }),
       });
 
