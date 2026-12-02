@@ -31,6 +31,14 @@ export async function POST(request: NextRequest) {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
                     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://onehundred.dev');
 
+    console.log('[Checkout] Site URL determination:', {
+      NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+      VERCEL_URL: process.env.VERCEL_URL,
+      finalSiteUrl: siteUrl,
+      successUrl: `${siteUrl}/api/checkout/success`,
+      cancelUrl: `${siteUrl}/`,
+    });
+
     // Get product ID from environment
     const productId = process.env.DODO_PRODUCT_ID;
     if (!productId) {
