@@ -1,7 +1,10 @@
-import { Bricolage_Grotesque } from "next/font/google";
+// Use system fonts instead of Google Fonts to avoid Next.js 15.5.2 font loader bugs
+// in Cloudflare Pages build environment
 
-export const bricolageGrotesque = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
-  display: "swap",
-});
+export const bricolageGrotesque = {
+  className: "",
+  style: {
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif",
+  },
+};
+
