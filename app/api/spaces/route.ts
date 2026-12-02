@@ -1,16 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getRequestContext } from '@cloudflare/next-on-pages';
 
 export const runtime = 'edge';
-
-interface CloudflareEnv {
-  DB: D1Database;
-}
-
-interface D1Database {
-  prepare(query: string): {
-    all(): Promise<{ results: unknown[] }>;
-  };
-}
 
 // Mock data for local development
 const mockSpaces = Array.from({ length: 100 }, (_, i) => ({
@@ -27,8 +18,9 @@ const mockSpaces = Array.from({ length: 100 }, (_, i) => ({
 
 export async function GET(request: NextRequest) {
   try {
-    // Get the Cloudflare D1 database binding
-    const db = (request as unknown as { env: CloudflareEnv }).env?.DB;
+    // Get D1 database binding using getRequestContext
+    const { env } = getRequestContext();
+    const db = env.DB as D1Database;
 
     if (!db) {
       console.log('Database not available, using mock data for development');
