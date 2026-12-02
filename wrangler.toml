@@ -8,5 +8,8 @@ binding = "DB"
 database_name = "onehundred_spaces"
 database_id = "4ca858ec-4720-4e47-9c7a-2918dde9541d"
 
-[env.production]
-vars = { DODO_WEBHOOK_SECRET = "whsec_SmjF53+cUW1fjhJPwURABwcH8yhS9buN" }
+# Environment variables must be set in Cloudflare Pages dashboard
+# Settings > Environment variables
+# - DODO_WEBHOOK_SECRET: whsec_... (from Dodo dashboard)
+# - DODO_SECRET_KEY: dodo_test_... or dodo_live_...
+# - DODO_PRODUCT_ID: pdt_...
