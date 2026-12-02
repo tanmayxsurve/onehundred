@@ -122,8 +122,12 @@ function CheckoutContent() {
             {processing ? (<><span className="spinner"></span>Processing...</>) : (<>Pay ${profile?.price} →</>)}
           </button>
 
+          <div className="info-banner">
+            <p><strong>After payment:</strong> You'll be redirected back to the grid. If you're stuck on the payment status page, click "Back to site" or use the button below.</p>
+          </div>
+
           <p className="secure-text">🔒 Secured by Dodo Payments • Your payment information is encrypted</p>
-          <a href="/claim" className="back-link">← Back to claim form</a>
+          <a href="/" className="back-link">← Back to site</a>
         </div>
       </div>
     </div>
@@ -175,9 +179,12 @@ h2{margin:0 0 16px;font-size:14px;font-weight:600;color:var(--ink);letter-spacin
 .pay-button:disabled{opacity:0.7;cursor:not-allowed}
 .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.info-banner{background:#fff;border:2px solid var(--green);border-radius:4px;padding:16px;margin:20px 0;font-size:13px;color:var(--ink);line-height:1.6}
+.info-banner p{margin:0;color:var(--muted)}
+.info-banner strong{color:var(--ink);font-weight:600}
 .secure-text{margin:16px 0 0;text-align:center;font-size:12px;color:var(--muted)}
-.back-link{display:block;text-align:center;margin-top:20px;font-size:13px;color:var(--muted);text-decoration:none}
-.back-link:hover{color:var(--green)}
+.back-link{display:block;text-align:center;margin-top:20px;font-size:13px;color:var(--green);text-decoration:none;font-weight:600}
+.back-link:hover{text-decoration:underline}
 .success-card{max-width:480px;width:100%;background:var(--cell);border:2px solid var(--green);padding:48px 32px;text-align:center}
 .success-icon{width:80px;height:80px;margin:0 auto 24px;background:var(--green);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:700}
 .success-card h1{margin:0 0 12px;font-size:32px;color:var(--ink);font-weight:800}
