@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { bricolageGrotesque } from "@/lib/fonts";
+import { Logo } from "@/components/Logo";
 
 export const metadata: Metadata = { title: "Refund Policy — onehundred" };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
@@ -85,14 +87,10 @@ export default function RefundsPage() {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="page">
         <div className="top">
-          <a className="brand" href="/">
-            <span className="logo" aria-hidden="true">
-              {Array.from({ length: 100 }, (_, i) => (
-                <i key={i} />
-              ))}
-            </span>
+          <Link className="brand" href="/">
+            <Logo size={32} />
             onehundred
-          </a>
+          </Link>
           <nav className="nav">
             <a href="/how-it-works">How it works</a>
             <a href="/terms">Terms</a>

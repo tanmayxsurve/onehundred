@@ -4,6 +4,7 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { bricolageGrotesque } from "@/lib/fonts";
+import { Logo } from "@/components/Logo";
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -67,11 +68,7 @@ export default function SuccessPage() {
       <div className="page">
         <div className="top">
           <Link className="brand" href="/">
-            <span className="logo" aria-hidden="true">
-              {Array.from({ length: 100 }, (_, i) => (
-                <i key={i} />
-              ))}
-            </span>
+            <Logo size={32} />
             onehundred
           </Link>
         </div>

@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, useEffect } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { bricolageGrotesque } from "@/lib/fonts";
+import { Logo as BrandLogo } from "@/components/Logo";
 
 
 // ---- config ----
@@ -167,11 +168,7 @@ export default function Page() {
       <div className="shell">
         <header className="head">
           <div>
-            <div className="mark" aria-hidden="true">
-              {Array.from({ length: 100 }, (_, i) => (
-                <i key={i} />
-              ))}
-            </div>
+            <BrandLogo size={34} />
             <h1>onehundred</h1>
             <p className="pitch">A hundred spaces on one page. Each one is sold in order and holds one profile.</p>
           </div>

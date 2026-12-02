@@ -1,7 +1,9 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { bricolageGrotesque } from "@/lib/fonts";
 import { useSearchParams } from "next/navigation";
+import { Logo } from "@/components/Logo";
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -74,12 +76,10 @@ function CheckoutContent() {
     <div className="container">
       <div className="checkout-card">
         <div className="header">
-          <a href="/" className="logo-link">
-            <div className="mini-logo">
-              {Array.from({ length: 100 }, (_, i) => (<i key={i} />))}
-            </div>
+          <Link href="/" className="logo-link">
+            <Logo size={28} />
             <span className="logo-text">onehundred</span>
-          </a>
+          </Link>
         </div>
 
         <div className="content">

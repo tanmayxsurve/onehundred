@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { bricolageGrotesque } from "@/lib/fonts";
+import { Logo } from "@/components/Logo";
 
 
 const START_PRICE = 5;
@@ -132,14 +134,10 @@ export default function ClaimPage() {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="page">
         <div className="top">
-          <a className="brand" href="/">
-            <span className="logo" aria-hidden="true">
-              {Array.from({ length: 100 }, (_, i) => (
-                <i key={i} />
-              ))}
-            </span>
+          <Link className="brand" href="/">
+            <Logo size={32} />
             onehundred
-          </a>
+          </Link>
           <nav className="nav">
             <a href="/how-it-works">How it works</a>
             <a href="/terms">Terms</a>
