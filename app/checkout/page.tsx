@@ -44,17 +44,18 @@ function CheckoutContent() {
         throw new Error('Payment failed');
       }
 
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      const data = await response.json();
 
-      setProcessing(false);
-      setComplete(true);
-
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 3000);
+      // Redirect to Dodo Payments checkout page
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      } else {
+        throw new Error('No checkout URL returned');
+      }
     } catch (error) {
       console.error('Payment error:', error);
       setProcessing(false);
+      alert('Failed to initiate payment. Please try again.');
     }
   };
 

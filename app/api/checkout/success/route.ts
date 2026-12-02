@@ -9,13 +9,9 @@ export async function GET(request: NextRequest) {
   const status = searchParams.get('status');
   const email = searchParams.get('email');
 
-  // Redirect to success page with all parameters
-  const successUrl = new URL('/success', request.url);
+  // Redirect directly to the grid (home page) since webhook handles the space claiming
+  // The user can see their claimed space on the grid
+  const homeUrl = new URL('/', request.url);
 
-  if (sessionId) successUrl.searchParams.set('session_id', sessionId);
-  if (paymentId) successUrl.searchParams.set('payment_id', paymentId);
-  if (status) successUrl.searchParams.set('status', status);
-  if (email) successUrl.searchParams.set('email', email);
-
-  return NextResponse.redirect(successUrl, 302);
+  return NextResponse.redirect(homeUrl, 302);
 }

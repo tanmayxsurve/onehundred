@@ -68,6 +68,18 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       console.log('[Dodo Webhook] Signature verified successfully');
     } catch (err) {
       console.error('[Dodo Webhook] Signature verification failed:', err);
+      console.error('[Dodo Webhook] Error type:', err instanceof Error ? err.constructor.name : typeof err);
+      console.error('[Dodo Webhook] Error message:', err instanceof Error ? err.message : String(err));
+      console.error('[Dodo Webhook] Webhook secret format check:', {
+        exists: !!webhookSecret,
+        startsWithWhsec: webhookSecret?.startsWith('whsec_'),
+        length: webhookSecret?.length
+      });
+      console.error('[Dodo Webhook] Headers received:', {
+        svixId: svixId?.substring(0, 10),
+        svixTimestamp,
+        svixSignature: svixSignature?.substring(0, 20)
+      });
       return new Response(
         JSON.stringify({ received: true, error: 'Invalid signature' }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
