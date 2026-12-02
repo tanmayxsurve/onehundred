@@ -50,7 +50,19 @@ export async function POST(request: NextRequest) {
     });
 
     // Initialize client for webhook verification ONLY
+    // The SDK needs bearerToken to initialize, even though we only use webhookKey
+    const bearerToken = process.env.DODO_PAYMENTS_API_KEY || process.env.DODO_SECRET_KEY;
+
+    if (!bearerToken) {
+      console.error('[Webhook] ❌ DODO_PAYMENTS_API_KEY or DODO_SECRET_KEY not configured');
+      return NextResponse.json(
+        { received: true, error: 'API key not configured' },
+        { status: 200 }
+      );
+    }
+
     const client = new DodoPayments({
+      bearerToken: bearerToken,
       webhookKey: webhookKey,
     });
 

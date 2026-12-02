@@ -3,20 +3,28 @@ compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = ".vercel/output/static"
 
-[[d1_databases]]
+# Environment variables for Cloudflare Pages
+# Non-sensitive values can be set here
+[env.production]
+# D1 database binding must be in the environment config
+[[env.production.d1_databases]]
 binding = "DB"
 database_name = "onehundred_spaces"
 database_id = "4ca858ec-4720-4e47-9c7a-2918dde9541d"
 
-# Environment variables for Cloudflare Pages
-# Non-sensitive values can be set here
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://onehundred-5qd.pages.dev"
 
 # Sensitive values (secrets) must be set using wrangler CLI:
-# wrangler pages secret put DODO_SECRET_KEY --project-name=onehundred
+# wrangler pages secret put DODO_PAYMENTS_API_KEY --project-name=onehundred
 # wrangler pages secret put DODO_PRODUCT_ID --project-name=onehundred
 # wrangler pages secret put DODO_WEBHOOK_SECRET --project-name=onehundred
+
+[env.preview]
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "onehundred_spaces"
+database_id = "4ca858ec-4720-4e47-9c7a-2918dde9541d"
 
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "http://localhost:3000"
