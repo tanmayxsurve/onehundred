@@ -31,6 +31,7 @@ export default function ClaimPage() {
   const [error, setError] = useState("");
   const [nextSpace, setNextSpace] = useState<number>(1);
   const [spacesLoading, setSpacesLoading] = useState(true);
+  const [isSoldOut, setIsSoldOut] = useState(false);
 
   // Fetch the next available space on mount
   useEffect(() => {
@@ -41,12 +42,20 @@ export default function ClaimPage() {
         const spaces = Array.isArray(data) ? data : data.results || [];
 
         // Find first available space
+        let foundAvailable = false;
         for (let i = 1; i <= 100; i++) {
           const space = spaces.find((s: any) => s.id === i);
           if (!space || space.status === 'available') {
             setNextSpace(i);
+            foundAvailable = true;
             break;
           }
+        }
+
+        // If no available space found, mark as sold out
+        if (!foundAvailable) {
+          setIsSoldOut(true);
+          setNextSpace(101); // Set to 101 to indicate sold out
         }
       } catch (error) {
         console.error('Error fetching spaces:', error);
@@ -128,6 +137,44 @@ export default function ClaimPage() {
     setProfile((p) => (p ? { ...p, [k]: e.target.value } : p));
 
   const step = !profile ? 1 : 2;
+
+  // If sold out, show sold out message
+  if (isSoldOut) {
+    return (
+      <div className={bricolageGrotesque.className}>
+        <style dangerouslySetInnerHTML={{ __html: css }} />
+        <div className="page">
+          <div className="top">
+            <Link className="brand" href="/">
+              <Logo size={32} />
+              onehundred
+            </Link>
+            <nav className="nav">
+              <a href="/how-it-works">How it works</a>
+              <a href="/terms">Terms</a>
+              <a href="/">Grid</a>
+            </nav>
+          </div>
+
+          <p className="eyebrow">ALL SPACES CLAIMED</p>
+          <h1>Sold Out</h1>
+
+          <div style={{ maxWidth: '600px', marginTop: '32px' }}>
+            <p className="hint" style={{ marginBottom: '24px' }}>
+              All 100 spaces have been claimed. Thank you for your interest in onehundred!
+            </p>
+            <Link href="/" className="cta" style={{ display: 'inline-flex', textDecoration: 'none', padding: '0 24px' }}>
+              VIEW THE GRID <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+
+          <footer>
+            <span>© 2026 onehundred</span>
+          </footer>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={bricolageGrotesque.className}>

@@ -144,7 +144,14 @@ export default function Page() {
       next = i;
       break;
     }
+    // If we've checked all spaces and none are available
+    if (i === TOTAL) {
+      next = TOTAL + 1; // Indicate sold out
+    }
   }
+
+  // Check if all spaces are sold out
+  const isSoldOut = next > TOTAL;
 
   // Build sold map from spaces
   const sold: Record<number, Sold> = {};
@@ -179,19 +186,38 @@ export default function Page() {
             <p className="count">
               <b>{claimed}</b> of {TOTAL} claimed
             </p>
-            <p className="price">
-              <strong>${priceOf(next)}</strong>
-              <span>one time, yours for life</span>
-            </p>
-            <p className="after">
-              Space {pad(next + 1)} will cost ${priceOf(next + 1)}.
-            </p>
-            <Link className="claim" href="/claim">
-              <span>Claim space {pad(next)}</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </Link>
+            {isSoldOut ? (
+              <>
+                <p className="price">
+                  <strong>Sold Out</strong>
+                </p>
+                <p className="after">
+                  All 100 spaces have been claimed. Thank you!
+                </p>
+                <div className="claim disabled" aria-disabled="true">
+                  <span>All spaces claimed</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="price">
+                  <strong>${priceOf(next)}</strong>
+                  <span>one time, yours for life</span>
+                </p>
+                <p className="after">
+                  Space {pad(next + 1)} will cost ${priceOf(next + 1)}.
+                </p>
+                <Link className="claim" href="/claim">
+                  <span>Claim space {pad(next)}</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </Link>
+              </>
+            )}
           </div>
         </section>
 
@@ -293,9 +319,11 @@ h1{margin:64px 0 0;font-size:clamp(34px,4.5vw,72px);line-height:.9;font-weight:8
 .price span{font-size:14px;color:var(--muted)}
 .after{margin:8px 0 18px;font-size:14px;color:var(--muted)}
 .claim{display:flex;align-items:center;justify-content:space-between;width:100%;height:54px;padding:0 18px;
-  background:var(--green);color:#fff;text-decoration:none;font-weight:700;font-size:16px;border:0;transition:background .15s,transform .15s}
-.claim:hover{background:var(--green-deep)}
-.claim:active{transform:translateY(1px)}
+  background:var(--green);color:#fff;text-decoration:none;font-weight:700;font-size:16px;border:0;transition:background .15s,transform .15s;cursor:pointer}
+.claim:hover:not(.disabled){background:var(--green-deep)}
+.claim:active:not(.disabled){transform:translateY(1px)}
+.claim.disabled{background:var(--muted);cursor:not-allowed;opacity:0.6}
+.claim.disabled:hover{background:var(--muted)}
 .claim svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
 
 .foot{font-size:clamp(15px,1.5vw,18px);color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:240px}
