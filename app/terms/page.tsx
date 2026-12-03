@@ -127,8 +127,8 @@ export default function TermsPage() {
           The rules for buying a space on onehundred. Please read them before you pay.
         </p>
         <div className="meta">
-          <span>VERSION [YYYY-MM-DD]</span>
-          <span>EFFECTIVE [DATE]</span>
+          <span>VERSION 2026-12-03</span>
+          <span>EFFECTIVE December 3, 2026</span>
           <span>ENGLISH</span>
         </div>
 

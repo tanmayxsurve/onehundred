@@ -105,8 +105,8 @@ export default function RefundsPage() {
           Your space goes live as soon as you pay. Here is when you can get your money back and when you can&rsquo;t.
         </p>
         <div className="meta">
-          <span>VERSION [YYYY-MM-DD]</span>
-          <span>EFFECTIVE [DATE]</span>
+          <span>VERSION 2026-12-03</span>
+          <span>EFFECTIVE December 3, 2026</span>
           <span>ALL BUYERS</span>
         </div>
 

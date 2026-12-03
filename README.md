@@ -244,8 +244,8 @@ On desktop, hovering over a claimed space shows:
 ### Environment Variables
 
 ```env
-# Local dev (optional)
-NEXT_PUBLIC_API_URL=http://localhost:3000
+# Local dev
+NEXT_PUBLIC_SITE_URL=https://one100.space
 
 # Cloudflare deployment
 DATABASE_ID=your_d1_database_id
@@ -315,5 +315,5 @@ Built with Next.js, Cloudflare, and ❤️
 
 ---
 
-**Live Demo**: https://onehundred.dev (when deployed)
+**Live Demo**: https://one100.space
 **GitHub**: https://github.com/tanmayxsurve/onehundred

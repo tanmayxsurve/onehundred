@@ -13,7 +13,7 @@ database_name = "onehundred_spaces"
 database_id = "4ca858ec-4720-4e47-9c7a-2918dde9541d"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://onehundred-5qd.pages.dev"
+NEXT_PUBLIC_SITE_URL = "https://one100.space"
 
 # Sensitive values (secrets) must be set using wrangler CLI:
 # wrangler pages secret put DODO_PAYMENTS_API_KEY --project-name=onehundred
