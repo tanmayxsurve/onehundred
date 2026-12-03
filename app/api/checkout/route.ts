@@ -61,8 +61,11 @@ export async function POST(request: NextRequest) {
           amount: body.price * 100, // Convert to minor units (cents)
         }
       ],
-      success_url: `${siteUrl}/api/checkout/success`,
+      return_url: `${siteUrl}/`,
       cancel_url: `${siteUrl}/claim`,
+      feature_flags: {
+        redirect_immediately: true, // Skip payment summary page and redirect immediately
+      },
       metadata: {
         space: body.space,
         name: body.name,
