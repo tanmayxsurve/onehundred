@@ -4,6 +4,7 @@ import { getRequestContext } from '@cloudflare/next-on-pages';
 export const runtime = 'edge';
 
 // Mock data for local development
+const now = new Date().toISOString();
 const mockSpaces = Array.from({ length: 100 }, (_, i) => ({
   id: i + 1,
   number: String(i + 1).padStart(3, '0'),
@@ -14,6 +15,12 @@ const mockSpaces = Array.from({ length: 100 }, (_, i) => ({
   owner_description: null,
   owner_icon: null,
   claimed_at: null,
+  dodo_payment_id: null,
+  dodo_session_id: null,
+  owner_email: null,
+  created_at: now,
+  updated_at: now,
+  deleted_at: null,
 }));
 
 export async function GET(request: NextRequest) {
@@ -32,9 +39,9 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Fetch all spaces from the database
+    // Fetch all spaces from the database, excluding soft-deleted records
     const { results } = await db.prepare(
-      'SELECT * FROM spaces ORDER BY id ASC'
+      'SELECT * FROM spaces WHERE deleted_at IS NULL ORDER BY id ASC'
     ).all();
 
     return NextResponse.json(results, {

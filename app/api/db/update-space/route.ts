@@ -57,6 +57,11 @@ export async function POST(req: NextRequest) {
 
     // Handle space update by ID or by payment ID (for refunds)
     if (spaceId) {
+      // Get old values for audit log
+      const oldSpace = await db.prepare(`
+        SELECT * FROM spaces WHERE id = ?
+      `).bind(parseInt(spaceId)).first();
+
       // Update by space ID (for new claims)
       const result = await db.prepare(`
         UPDATE spaces
@@ -66,6 +71,7 @@ export async function POST(req: NextRequest) {
             owner_description = ?,
             owner_icon = ?,
             claimed_at = datetime('now'),
+            updated_at = datetime('now'),
             dodo_payment_id = ?,
             dodo_session_id = ?,
             owner_email = ?
@@ -82,6 +88,28 @@ export async function POST(req: NextRequest) {
         parseInt(spaceId)
       ).run();
 
+      // Log to audit table
+      const ipAddress = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'unknown';
+      await db.prepare(`
+        INSERT INTO spaces_audit_log
+        (space_id, action, old_values, new_values, changed_by, ip_address, changed_at)
+        VALUES (?, 'claimed', ?, ?, 'webhook', ?, datetime('now'))
+      `).bind(
+        parseInt(spaceId),
+        JSON.stringify(oldSpace),
+        JSON.stringify({
+          status: status || 'claimed',
+          owner_name,
+          owner_link,
+          owner_description,
+          owner_icon,
+          dodo_payment_id,
+          dodo_session_id,
+          owner_email
+        }),
+        ipAddress
+      ).run();
+
       console.log(`[DB API] ✅ Space ${spaceId} updated. Changes: ${result.meta.changes}`);
 
       return NextResponse.json({
@@ -90,7 +118,12 @@ export async function POST(req: NextRequest) {
         spaceId,
       });
     } else if (paymentId) {
-      // Update by payment ID (for refunds)
+      // Get space details for audit log before refund
+      const oldSpace = await db.prepare(`
+        SELECT * FROM spaces WHERE dodo_payment_id = ?
+      `).bind(paymentId).first();
+
+      // Update by payment ID (for refunds) - use soft delete
       const result = await db.prepare(`
         UPDATE spaces
         SET status = 'available',
@@ -99,9 +132,26 @@ export async function POST(req: NextRequest) {
             owner_description = NULL,
             owner_icon = NULL,
             owner_email = NULL,
-            claimed_at = NULL
+            claimed_at = NULL,
+            updated_at = datetime('now'),
+            deleted_at = datetime('now')
         WHERE dodo_payment_id = ?
       `).bind(paymentId).run();
+
+      // Log refund to audit table
+      const ipAddress = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'unknown';
+      if (oldSpace) {
+        await db.prepare(`
+          INSERT INTO spaces_audit_log
+          (space_id, action, old_values, new_values, changed_by, ip_address, changed_at)
+          VALUES (?, 'refunded', ?, ?, 'webhook', ?, datetime('now'))
+        `).bind(
+          oldSpace.id,
+          JSON.stringify(oldSpace),
+          JSON.stringify({ status: 'available', deleted_at: new Date().toISOString() }),
+          ipAddress
+        ).run();
+      }
 
       console.log(`[DB API] ✅ Refund processed for payment ${paymentId}. Changes: ${result.meta.changes}`);
 
