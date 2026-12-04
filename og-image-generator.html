@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>OG Image Generator - onehundred</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .preview {
+            width: 1200px;
+            height: 630px;
+            background: #E8ECE6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #101A14;
+            position: relative;
+            overflow: hidden;
+        }
+        .content {
+            text-align: center;
+            z-index: 2;
+            padding: 60px;
+        }
+        .logo {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 3px;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 40px;
+        }
+        .logo div {
+            background: #1E7B4D;
+        }
+        h1 {
+            font-size: 96px;
+            font-weight: 800;
+            margin: 0 0 24px;
+            color: #101A14;
+            letter-spacing: -0.045em;
+        }
+        p {
+            font-size: 36px;
+            color: #56645A;
+            margin: 0;
+            max-width: 800px;
+        }
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            opacity: 0.08;
+            background-image:
+                repeating-linear-gradient(0deg, #101A14 0px, #101A14 1px, transparent 1px, transparent 100px),
+                repeating-linear-gradient(90deg, #101A14 0px, #101A14 1px, transparent 1px, transparent 100px);
+        }
+    </style>
+</head>
+<body>
+    <h2>onehundred - Open Graph Image</h2>
+    <p style="margin-bottom: 20px;">Preview (1200x630px):</p>
+    <div class="preview" id="og-image">
+        <div class="grid-bg"></div>
+        <div class="content">
+            <div class="logo">
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+                <div></div><div></div><div></div><div></div><div></div>
+            </div>
+            <h1>onehundred</h1>
+            <p>100 permanent spaces for your brand</p>
+        </div>
+    </div>
+    <p style="margin-top: 20px; color: #666;">
+        To generate the actual image files:<br>
+        1. Take a screenshot of the preview above<br>
+        2. Save as <strong>public/og-image.png</strong> (1200x630px)<br>
+        3. Create a square version as <strong>public/og-image-square.png</strong> (800x800px)<br>
+        Or use a tool like Figma/Canva to create branded versions.
+    </p>
+</body>
+</html>
