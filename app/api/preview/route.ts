@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     // Fetch the website
     const response = await fetch(targetUrl.toString(), {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; onehundred/1.0; +https://onehundred.dev)',
+        'User-Agent': 'Mozilla/5.0 (compatible; onehundred/1.0; +https://one100.space)',
       },
       redirect: 'follow',
     });

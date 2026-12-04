@@ -43,7 +43,7 @@ export async function onRequest(context: any) {
     // Fetch the website
     const response = await fetch(parsedUrl.toString(), {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; onehundred/1.0; +https://onehundred.dev)',
+        'User-Agent': 'Mozilla/5.0 (compatible; onehundred/1.0; +https://one100.space)',
       },
       redirect: 'follow',
     });

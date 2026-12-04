@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "onehundred - Limited Digital Showcase",
     description: "100 permanent spaces for your brand",
-    url: "https://onehundred.dev",
+    url: "https://one100.space",
     type: "website",
   },
 };
