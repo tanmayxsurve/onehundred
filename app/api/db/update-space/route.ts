@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
 import { rateLimit, getRateLimitKey } from '@/lib/rate-limit';
+import { sanitizeString, sanitizeURL } from '@/lib/security';
 
 export const runtime = 'edge';
 
@@ -109,6 +110,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Sanitize inputs
+    const sanitizedName = owner_name ? sanitizeString(owner_name, maxLengths.owner_name) : null;
+    const sanitizedLink = owner_link ? sanitizeURL(owner_link) : null;
+    const sanitizedDescription = owner_description ? sanitizeString(owner_description, maxLengths.owner_description) : null;
+    const sanitizedIcon = owner_icon ? sanitizeURL(owner_icon) : null;
+
     // Get D1 database binding
     const { env } = getRequestContext();
     const db = env.DB as D1Database;
@@ -143,10 +150,10 @@ export async function POST(req: NextRequest) {
         WHERE id = ?
       `).bind(
         status || 'claimed',
-        owner_name,
-        owner_link,
-        owner_description,
-        owner_icon,
+        sanitizedName,
+        sanitizedLink,
+        sanitizedDescription,
+        sanitizedIcon,
         dodo_payment_id,
         dodo_session_id,
         owner_email,
