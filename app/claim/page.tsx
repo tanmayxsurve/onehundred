@@ -9,7 +9,7 @@ const START_PRICE = 5;
 const STEP = 5;
 const pad = (n: number) => String(n).padStart(3, "0");
 
-type Profile = { url: string; name: string; description: string; icon: string };
+type Profile = { url: string; name: string; description: string; icon: string; email?: string };
 
 function normalise(input: string): URL | null {
   const v = input.trim();

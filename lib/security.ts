@@ -1,20 +1,25 @@
 /**
  * CSRF token utilities
  * Generate and validate CSRF tokens for state-changing operations
+ * Uses Web Crypto API for edge runtime compatibility
  */
 
-import { createHash, randomBytes } from 'crypto';
-
 export function generateCSRFToken(): string {
-  return randomBytes(32).toString('hex');
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-export function hashCSRFToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
+export async function hashCSRFToken(token: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(token);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-export function validateCSRFToken(token: string, hash: string): boolean {
-  const computedHash = hashCSRFToken(token);
+export async function validateCSRFToken(token: string, hash: string): Promise<boolean> {
+  const computedHash = await hashCSRFToken(token);
   return computedHash === hash;
 }
 

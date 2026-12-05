@@ -35,7 +35,7 @@ export async function logAuditEntry(
       entry.ipAddress || 'unknown'
     ).run();
 
-    return result.meta.changes > 0;
+    return (result.meta.changes ?? 0) > 0;
   } catch (error) {
     return false;
   }
