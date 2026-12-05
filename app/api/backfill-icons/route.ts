@@ -1,10 +1,12 @@
 /**
  * Backfill missing owner icons for claimed spaces
  * GET /api/backfill-icons
+ * Requires admin API key for security
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
+import { rateLimit, getRateLimitKey } from '@/lib/rate-limit';
 
 export const runtime = 'edge';
 
@@ -30,7 +32,6 @@ async function fetchFavicon(url: string): Promise<string | null> {
         });
 
         if (response.ok) {
-          console.log(`✓ Found icon for ${url}: ${iconUrl}`);
           return iconUrl;
         }
       } catch {
@@ -41,14 +42,33 @@ async function fetchFavicon(url: string): Promise<string | null> {
     // Default to favicon.ico
     return `${origin}/favicon.ico`;
   } catch (error) {
-    console.error(`Failed to fetch favicon for ${url}:`, error);
     return null;
   }
 }
 
 export async function GET(request: NextRequest) {
   try {
-    console.log('[Backfill] Starting icon backfill...');
+    // Rate limiting: 1 request per minute (expensive operation)
+    const key = getRateLimitKey(request);
+    const limit = rateLimit(key, { maxRequests: 1, windowMs: 60000 });
+
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        { status: 429 }
+      );
+    }
+
+    // Authentication: Require admin API key
+    const apiKey = request.headers.get('x-api-key') || request.headers.get('authorization')?.replace('Bearer ', '');
+    const expectedKey = process.env.AUDIT_API_KEY || process.env.DODO_WEBHOOK_SECRET;
+
+    if (!apiKey || apiKey !== expectedKey) {
+      return NextResponse.json(
+        { error: 'Unauthorized: Valid API key required' },
+        { status: 401 }
+      );
+    }
 
     // Get D1 database binding
     const { env } = getRequestContext();
@@ -69,8 +89,6 @@ export async function GET(request: NextRequest) {
       AND (owner_icon IS NULL OR owner_icon = '')
       AND owner_link IS NOT NULL
     `).all();
-
-    console.log(`[Backfill] Found ${spaces.results?.length || 0} spaces without icons`);
 
     if (!spaces.results || spaces.results.length === 0) {
       return NextResponse.json({
@@ -99,12 +117,8 @@ export async function GET(request: NextRequest) {
           name: space.owner_name,
           icon: iconUrl
         });
-
-        console.log(`[Backfill] ✅ Updated space ${space.number} with icon: ${iconUrl}`);
       }
     }
-
-    console.log(`[Backfill] ✅ Complete! Updated ${updates.length} spaces`);
 
     return NextResponse.json({
       success: true,
@@ -114,10 +128,9 @@ export async function GET(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('[Backfill] Error:', error);
     return NextResponse.json(
       {
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: 'Backfill operation failed',
         success: false
       },
       { status: 500 }

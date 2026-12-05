@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestContext } from '@cloudflare/next-on-pages';
+import { rateLimit, getRateLimitKey } from '@/lib/rate-limit';
 
 export const runtime = 'edge';
 
@@ -9,8 +10,20 @@ export const runtime = 'edge';
  */
 export async function POST(req: NextRequest) {
   try {
-    // Simple authentication check - must be from webhook
+    // Rate limiting: 100 requests per minute per IP for internal operations
+    const key = getRateLimitKey(req);
+    const limit = rateLimit(key, { maxRequests: 100, windowMs: 60000 });
+
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Rate limit exceeded' },
+        { status: 429 }
+      );
+    }
+
+    // Validate internal API authentication with timestamp check to prevent replay attacks
     const internalSecret = req.headers.get('X-Internal-Secret');
+    const requestTimestamp = req.headers.get('X-Request-Timestamp');
     const expectedSecret = process.env.DODO_WEBHOOK_SECRET;
 
     if (!internalSecret || internalSecret !== expectedSecret) {
@@ -18,6 +31,20 @@ export async function POST(req: NextRequest) {
         { success: false, error: 'Unauthorized' },
         { status: 401 }
       );
+    }
+
+    // Verify request timestamp is within last 5 minutes to prevent replay attacks
+    if (requestTimestamp) {
+      const timestamp = parseInt(requestTimestamp, 10);
+      const now = Date.now();
+      const maxAge = 5 * 60 * 1000; // 5 minutes
+
+      if (isNaN(timestamp) || Math.abs(now - timestamp) > maxAge) {
+        return NextResponse.json(
+          { success: false, error: 'Request expired' },
+          { status: 401 }
+        );
+      }
     }
 
     const body = await req.json();
@@ -33,6 +60,54 @@ export async function POST(req: NextRequest) {
       dodo_session_id,
       owner_email
     } = body;
+
+    // Validate spaceId if provided
+    if (spaceId !== undefined) {
+      const parsedSpaceId = parseInt(spaceId, 10);
+      if (!Number.isInteger(parsedSpaceId) || parsedSpaceId < 1 || parsedSpaceId > 100) {
+        return NextResponse.json(
+          { success: false, error: 'Invalid space ID' },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Validate input lengths to prevent large payloads
+    const maxLengths = {
+      owner_name: 100,
+      owner_link: 2048,
+      owner_description: 500,
+      owner_icon: 2048,
+      dodo_payment_id: 100,
+    };
+
+    if (owner_name && owner_name.length > maxLengths.owner_name) {
+      return NextResponse.json(
+        { success: false, error: 'Owner name too long' },
+        { status: 400 }
+      );
+    }
+
+    if (owner_link && owner_link.length > maxLengths.owner_link) {
+      return NextResponse.json(
+        { success: false, error: 'Owner link too long' },
+        { status: 400 }
+      );
+    }
+
+    if (owner_description && owner_description.length > maxLengths.owner_description) {
+      return NextResponse.json(
+        { success: false, error: 'Owner description too long' },
+        { status: 400 }
+      );
+    }
+
+    if (dodo_payment_id && dodo_payment_id.length > maxLengths.dodo_payment_id) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid payment ID' },
+        { status: 400 }
+      );
+    }
 
     // Get D1 database binding
     const { env } = getRequestContext();

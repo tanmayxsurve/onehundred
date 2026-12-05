@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDodoClient } from '@/lib/dodo-payments';
+import { rateLimit, getRateLimitKey } from '@/lib/rate-limit';
 
 export const runtime = 'edge';
 
@@ -14,12 +15,74 @@ interface CheckoutRequest {
 
 export async function POST(request: NextRequest) {
   try {
+    // Rate limiting: 10 requests per minute per IP
+    const key = getRateLimitKey(request);
+    const limit = rateLimit(key, { maxRequests: 10, windowMs: 60000 });
+
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': Math.ceil((limit.resetTime - Date.now()) / 1000).toString(),
+          }
+        }
+      );
+    }
+
     const body: CheckoutRequest = await request.json();
 
-    // Validate input
-    if (!body.space || !body.url || !body.name || !body.price) {
+    // Validate space number
+    const spaceNum = parseInt(body.space, 10);
+    if (!Number.isInteger(spaceNum) || spaceNum < 1 || spaceNum > 100) {
       return NextResponse.json(
-        { error: 'Missing required fields: space, url, name, price' },
+        { error: 'Invalid space number' },
+        { status: 400 }
+      );
+    }
+
+    // Validate price matches expected sequential pricing (5 + (n-1) * 5)
+    const expectedPrice = 5 + (spaceNum - 1) * 5;
+    if (body.price !== expectedPrice) {
+      return NextResponse.json(
+        { error: 'Invalid price for this space' },
+        { status: 400 }
+      );
+    }
+
+    // Validate required fields
+    if (!body.url || !body.name) {
+      return NextResponse.json(
+        { error: 'Missing required fields: url, name' },
+        { status: 400 }
+      );
+    }
+
+    // Validate input lengths
+    if (body.name.length > 100) {
+      return NextResponse.json(
+        { error: 'Name must be 100 characters or less' },
+        { status: 400 }
+      );
+    }
+
+    if (body.description && body.description.length > 500) {
+      return NextResponse.json(
+        { error: 'Description must be 500 characters or less' },
+        { status: 400 }
+      );
+    }
+
+    // Validate URL format
+    try {
+      const urlObj = new URL(body.url);
+      if (!['http:', 'https:'].includes(urlObj.protocol)) {
+        throw new Error('Invalid protocol');
+      }
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid URL format' },
         { status: 400 }
       );
     }

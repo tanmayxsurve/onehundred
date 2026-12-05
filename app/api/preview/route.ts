@@ -1,9 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as cheerio from 'cheerio';
+import { rateLimit, getRateLimitKey } from '@/lib/rate-limit';
 
 export const runtime = 'edge';
 
 export async function GET(request: NextRequest) {
+  // Rate limiting: 20 requests per minute per IP (more lenient for preview)
+  const key = getRateLimitKey(request);
+  const limit = rateLimit(key, { maxRequests: 20, windowMs: 60000 });
+
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please try again later.' },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': Math.ceil((limit.resetTime - Date.now()) / 1000).toString(),
+        }
+      }
+    );
+  }
+
   const searchParams = request.nextUrl.searchParams;
   const url = searchParams.get('url');
 
@@ -18,19 +35,88 @@ export async function GET(request: NextRequest) {
     // Validate URL
     const targetUrl = new URL(url);
 
-    // Fetch the website
+    // SSRF Protection: Block internal/private IPs and non-HTTPS
+    if (targetUrl.protocol !== 'https:') {
+      return NextResponse.json(
+        { error: 'Only HTTPS URLs are allowed' },
+        { status: 400 }
+      );
+    }
+
+    const hostname = targetUrl.hostname.toLowerCase();
+
+    // Block localhost and private IP ranges
+    const blockedHosts = [
+      'localhost',
+      '127.0.0.1',
+      '0.0.0.0',
+      '::1',
+      '169.254.169.254', // Cloud metadata endpoint
+    ];
+
+    const blockedPrefixes = [
+      '10.',           // Private network 10.0.0.0/8
+      '172.16.',       // Private network 172.16.0.0/12
+      '172.17.',
+      '172.18.',
+      '172.19.',
+      '172.20.',
+      '172.21.',
+      '172.22.',
+      '172.23.',
+      '172.24.',
+      '172.25.',
+      '172.26.',
+      '172.27.',
+      '172.28.',
+      '172.29.',
+      '172.30.',
+      '172.31.',
+      '192.168.',      // Private network 192.168.0.0/16
+      'fc00:',         // IPv6 private
+      'fd00:',         // IPv6 private
+      'fe80:',         // IPv6 link-local
+    ];
+
+    if (blockedHosts.includes(hostname) ||
+        blockedPrefixes.some(prefix => hostname.startsWith(prefix))) {
+      return NextResponse.json(
+        { error: 'Access to internal/private networks is not allowed' },
+        { status: 400 }
+      );
+    }
+
+    // Fetch the website with timeout and size limit
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
     const response = await fetch(targetUrl.toString(), {
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; onehundred/1.0; +https://one100.space)',
       },
       redirect: 'follow',
+      signal: controller.signal,
     });
+
+    clearTimeout(timeoutId);
 
     if (!response.ok) {
       throw new Error(`Failed to fetch: ${response.status}`);
     }
 
+    // Limit response size to 1MB to prevent DoS
+    const contentLength = response.headers.get('content-length');
+    if (contentLength && parseInt(contentLength) > 1024 * 1024) {
+      throw new Error('Response too large');
+    }
+
     const html = await response.text();
+
+    // Additional size check after reading
+    if (html.length > 1024 * 1024) {
+      throw new Error('Response too large');
+    }
+
     const $ = cheerio.load(html);
 
     // Extract metadata
@@ -100,8 +186,6 @@ export async function GET(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Preview error:', error);
-
     // Return fallback data on error
     try {
       const fallbackUrl = new URL(url);

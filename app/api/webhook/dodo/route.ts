@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import DodoPayments from 'dodopayments';
+import { rateLimit, getRateLimitKey } from '@/lib/rate-limit';
 
 export const runtime = 'edge';
 
@@ -20,6 +21,17 @@ export const runtime = 'edge';
  * }
  */
 export async function POST(request: NextRequest) {
+  // Rate limiting: 50 webhooks per minute per IP (webhooks should be infrequent)
+  const key = getRateLimitKey(request);
+  const limit = rateLimit(key, { maxRequests: 50, windowMs: 60000 });
+
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { received: true, error: 'Rate limit exceeded' },
+      { status: 429 }
+    );
+  }
+
   try {
     const webhookKey = process.env.DODO_WEBHOOK_SECRET;
 
@@ -103,16 +115,18 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Update database via internal API
+    // Update database via internal API with replay attack prevention
     try {
       const baseUrl = request.url.split('/api/webhook')[0];
       const dbUrl = `${baseUrl}/api/db/update-space`;
+      const requestTimestamp = Date.now().toString();
 
       const updateResponse = await fetch(dbUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'X-Internal-Secret': webhookKey,
+          'X-Request-Timestamp': requestTimestamp,
         },
         body: JSON.stringify({
           spaceId: parseInt(spaceId),
@@ -125,6 +139,7 @@ export async function POST(request: NextRequest) {
           dodo_session_id: null, // We don't have session_id in webhook
           owner_email: email || null,
         }),
+        signal: AbortSignal.timeout(10000), // 10 second timeout
       });
 
       if (!updateResponse.ok) {
@@ -138,11 +153,9 @@ export async function POST(request: NextRequest) {
         throw new Error('Database update API returned error');
       }
     } catch (dbError) {
-      // Still return success to Dodo to avoid retries, but fail silently
-      return NextResponse.json({
-        received: true,
-        error: 'Database update failed'
-      });
+      // Return error to trigger Dodo retry instead of silently failing
+      // This ensures payment is retried if database update fails
+      throw new Error(`Failed to update database: ${dbError instanceof Error ? dbError.message : String(dbError)}`);
     }
 
     return NextResponse.json({ received: true, success: true });
