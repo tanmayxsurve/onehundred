@@ -14,7 +14,6 @@ export async function POST(req: NextRequest) {
     const expectedSecret = process.env.DODO_WEBHOOK_SECRET;
 
     if (!internalSecret || internalSecret !== expectedSecret) {
-      console.error('[DB API] Unauthorized: Invalid internal secret');
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }
@@ -35,20 +34,11 @@ export async function POST(req: NextRequest) {
       owner_email
     } = body;
 
-    console.log(`[DB API] Update request:`, {
-      spaceId,
-      paymentId,
-      status,
-      owner_name,
-      owner_email,
-    });
-
     // Get D1 database binding
     const { env } = getRequestContext();
     const db = env.DB as D1Database;
 
     if (!db) {
-      console.error('[DB API] D1 database binding not available');
       return NextResponse.json(
         { success: false, error: 'Database not configured' },
         { status: 500 }
@@ -88,7 +78,7 @@ export async function POST(req: NextRequest) {
         parseInt(spaceId)
       ).run();
 
-      // Log to audit table
+      // Log to audit table (without sensitive data in JSON)
       const ipAddress = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'unknown';
       await db.prepare(`
         INSERT INTO spaces_audit_log
@@ -96,21 +86,10 @@ export async function POST(req: NextRequest) {
         VALUES (?, 'claimed', ?, ?, 'webhook', ?, datetime('now'))
       `).bind(
         parseInt(spaceId),
-        JSON.stringify(oldSpace),
-        JSON.stringify({
-          status: status || 'claimed',
-          owner_name,
-          owner_link,
-          owner_description,
-          owner_icon,
-          dodo_payment_id,
-          dodo_session_id,
-          owner_email
-        }),
+        JSON.stringify({ status: oldSpace?.status }),
+        JSON.stringify({ status: status || 'claimed' }),
         ipAddress
       ).run();
-
-      console.log(`[DB API] ✅ Space ${spaceId} updated. Changes: ${result.meta.changes}`);
 
       return NextResponse.json({
         success: true,
@@ -147,13 +126,11 @@ export async function POST(req: NextRequest) {
           VALUES (?, 'refunded', ?, ?, 'webhook', ?, datetime('now'))
         `).bind(
           oldSpace.id,
-          JSON.stringify(oldSpace),
-          JSON.stringify({ status: 'available', deleted_at: new Date().toISOString() }),
+          JSON.stringify({ status: oldSpace.status }),
+          JSON.stringify({ status: 'available' }),
           ipAddress
         ).run();
       }
-
-      console.log(`[DB API] ✅ Refund processed for payment ${paymentId}. Changes: ${result.meta.changes}`);
 
       return NextResponse.json({
         success: true,
@@ -167,9 +144,8 @@ export async function POST(req: NextRequest) {
       );
     }
   } catch (error) {
-    console.error('[DB API] Error:', error);
     return NextResponse.json(
-      { success: false, error: error instanceof Error ? error.message : 'Unknown error' },
+      { success: false, error: 'Database operation failed' },
       { status: 500 }
     );
   }

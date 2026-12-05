@@ -37,7 +37,6 @@ export async function logAuditEntry(
 
     return result.meta.changes > 0;
   } catch (error) {
-    console.error('[Audit] Failed to log entry:', error);
     return false;
   }
 }
@@ -67,7 +66,6 @@ export async function getSpaceAuditHistory(
       new_values: row.new_values ? JSON.parse(row.new_values) : null,
     }));
   } catch (error) {
-    console.error('[Audit] Failed to get history:', error);
     return [];
   }
 }
@@ -95,7 +93,6 @@ export async function getPaymentAuditLog(
       new_values: row.new_values ? JSON.parse(row.new_values) : null,
     }));
   } catch (error) {
-    console.error('[Audit] Failed to get payment log:', error);
     return [];
   }
 }
@@ -124,7 +121,6 @@ export async function getAuditByDateRange(
       new_values: row.new_values ? JSON.parse(row.new_values) : null,
     }));
   } catch (error) {
-    console.error('[Audit] Failed to get audit by date range:', error);
     return [];
   }
 }

@@ -27,25 +27,19 @@ export async function POST(request: NextRequest) {
     // Validate environment variables
     const productId = process.env.DODO_PRODUCT_ID;
     if (!productId) {
-      console.error('[Checkout] ❌ DODO_PRODUCT_ID not configured');
       return NextResponse.json(
-        { error: 'DODO_PRODUCT_ID not configured' },
+        { error: 'Product configuration error' },
         { status: 500 }
       );
     }
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
     if (!siteUrl) {
-      console.error('[Checkout] ❌ NEXT_PUBLIC_SITE_URL not configured');
       return NextResponse.json(
-        { error: 'Site URL not configured' },
+        { error: 'Site configuration error' },
         { status: 500 }
       );
     }
-
-    console.log('[Checkout] Creating session for space:', body.space, 'Price:', body.price);
-    console.log('[Checkout] Site URL:', siteUrl);
-    console.log('[Checkout] Success URL:', `${siteUrl}/api/checkout/success`);
 
     // Get Dodo client
     const dodoClient = getDodoClient();
@@ -72,8 +66,6 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    console.log('[Checkout] ✅ Session created:', response.session_id);
-
     return NextResponse.json({
       success: true,
       sessionId: response.session_id,
@@ -82,9 +74,8 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('[Checkout] ❌ Error:', error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to create checkout session' },
+      { error: 'Failed to create checkout session' },
       { status: 500 }
     );
   }

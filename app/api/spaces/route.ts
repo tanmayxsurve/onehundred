@@ -30,7 +30,6 @@ export async function GET(request: NextRequest) {
     const db = env.DB as D1Database;
 
     if (!db) {
-      console.log('Database not available, using mock data for development');
       // Return mock data for local development
       return NextResponse.json(mockSpaces, {
         headers: {
@@ -50,7 +49,6 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Error fetching spaces:', error);
     // Return mock data as fallback
     return NextResponse.json(mockSpaces, {
       headers: {
