@@ -377,20 +377,55 @@ h1{margin:64px 0 0;font-size:clamp(34px,4.5vw,72px);line-height:.9;font-weight:8
 @keyframes in{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 
 @media(max-width:860px){
-  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto;gap:12px;grid-template-areas:"head" "board" "buy" "foot"}
+  .shell{grid-template-columns:1fr;grid-template-rows:auto auto;gap:16px;grid-template-areas:"head" "board" "buy" "foot";display:flex;flex-direction:column;overflow-y:auto;padding-bottom:120px}
   .mark{display:none}
-  .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  h1{font-size:clamp(34px,11vw,52px)}
-  .pitch{display:none}
-  .board{gap:3px}
-  .sp{padding:3px 4px}.sp .p{display:none}
-  .sp.sold .nm,.sp.sold .n{display:none}
-  .sp.sold .ic{--s:min(80cqh,86cqw);top:50%;transform:translate(-50%,-50%)}
-  .card{padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
-  .card .count{grid-column:1/-1;margin:0 0 2px;font-size:12px}
-  .price strong{font-size:34px}.price span,.after{display:none}
-  .claim{height:46px;width:auto;gap:10px;font-size:14px}
-  .foot{justify-content:center;font-size:12px}
+  .head{display:flex;flex-direction:column;gap:12px;flex-shrink:0;align-items:center;text-align:center}
+  .head > div:first-child{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .head > div:first-child > svg,
+  .head > div:first-child > h1{display:inline-block;vertical-align:middle}
+  .head > div:first-child > :not(.pitch){display:inline-block}
+  .head > div:first-child > br{display:inline}
+  h1{font-size:clamp(34px,11vw,52px);margin:0 0 0 8px;line-height:1}
+  .pitch{display:block;font-size:13px;max-width:90%;margin:8px 0 0;line-height:1.4;color:var(--muted)}
+  .foot{order:-1;justify-content:center;font-size:12px;flex-shrink:0;margin-top:0;gap:8px 12px}
+  .board-wrap{flex:0 0 auto;min-height:600px;width:100%}
+  .board{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(20,1fr);gap:8px;height:100%}
+  .sp{padding:8px 6px;font-size:clamp(10px,2vw,12px)}.sp .p{display:block;font-size:clamp(10px,1.8vw,11px)}
+  .sp .n{font-size:clamp(10px,2vw,12px)}
+  .sp.next{padding:8px 6px}
+  .sp.next .n,.sp.next .p{font-size:clamp(10px,1.8vw,11px)}
+  .sp.next b{font-size:clamp(11px,2.2vw,13px)}
+  .sp.sold .nm,.sp.sold .n{display:block;font-size:clamp(10px,1.8vw,12px)}
+  .sp.sold .ic{--s:min(60cqh,65cqw);top:50%;transform:translate(-50%,-50%)}
+  .card{padding:16px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+  .card .count{margin:0 0 8px;font-size:12px}
+  .price{justify-content:center;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0}
+  .price strong{font-size:34px;margin:0}
+  .price span{display:block;font-size:12px;color:var(--muted);margin:0}
+  .after{display:block;font-size:12px;margin:8px 0 0;color:var(--muted)}
+  .claim{height:46px;width:100%;gap:10px;font-size:14px;justify-content:center;margin-top:8px}
+  .buy{flex-shrink:0;position:sticky;bottom:0;background:var(--paper);padding:12px;border-top:1px solid var(--line);display:flex;justify-content:center;width:100%}
+}
+@media(max-width:600px){
+  .board{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(20,1fr);gap:6px}
+  .sp{padding:6px 4px;font-size:clamp(9px,1.8vw,11px);min-height:48px}
+  .sp .n,.sp .p{font-size:clamp(9px,1.6vw,10px)}
+  .sp.next .n,.sp.next .p{font-size:clamp(9px,1.6vw,10px)}
+  .sp.next b{font-size:clamp(10px,2vw,12px)}
+  .sp.sold .nm{font-size:clamp(9px,1.6vw,11px)}
+  .sp.sold .n{font-size:clamp(9px,1.6vw,10px)}
+  .sp.sold .ic{--s:min(55cqh,60cqw)}
+}
+@media(max-width:480px){
+  .shell{padding:12px clamp(12px,2vw,16px)}
+  .board{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(20,1fr);gap:5px}
+  .sp{padding:5px 3px;font-size:clamp(8px,1.5vw,10px);min-height:42px}
+  .sp .n,.sp .p{font-size:clamp(8px,1.4vw,9px)}
+  .sp.next .n,.sp.next .p{font-size:clamp(8px,1.4vw,9px)}
+  .sp.next b{font-size:clamp(9px,1.8vw,11px)}
+  .sp.sold .nm{font-size:clamp(8px,1.4vw,10px)}
+  .sp.sold .n{font-size:clamp(8px,1.4vw,9px)}
+  .sp.sold .ic{--s:min(50cqh,55cqw)}
 }
 @media(prefers-reduced-motion:reduce){.sp{animation:none}.claim,.tip{transition:none}}
 `;
