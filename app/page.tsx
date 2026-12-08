@@ -329,7 +329,7 @@ h1{margin:64px 0 0;font-size:clamp(34px,4.5vw,72px);line-height:.9;font-weight:8
 .claim.disabled:hover{background:var(--muted)}
 .claim svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
 
-.foot{font-size:clamp(15px,1.5vw,18px);color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:240px}
+.foot{font-size:clamp(15px,1.5vw,18px);color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:0}
 .foot a{text-underline-offset:3px;text-decoration:underline}
 .foot a:hover{color:var(--ink)}
 
