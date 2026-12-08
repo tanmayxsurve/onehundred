@@ -45,9 +45,14 @@ export function rateLimit(key: string, config: RateLimitConfig): { allowed: bool
 }
 
 export function getRateLimitKey(request: Request): string {
-  // Use IP address from Cloudflare headers
-  const ip = request.headers.get('cf-connecting-ip') ||
-             request.headers.get('x-forwarded-for') ||
-             'unknown';
-  return ip;
+  // Only trust cf-connecting-ip header set by Cloudflare
+  // Do NOT use x-forwarded-for as it can be spoofed
+  // This requires the app to be deployed behind Cloudflare
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+
+  // Add User-Agent fingerprinting for additional protection
+  const userAgent = request.headers.get('user-agent') || 'unknown';
+  const fingerprint = `${ip}:${userAgent.substring(0, 50)}`;
+
+  return fingerprint;
 }

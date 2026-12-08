@@ -69,7 +69,14 @@ export async function GET(request: NextRequest) {
 
     // Authentication: Require API key for audit access
     const apiKey = request.headers.get('x-api-key') || request.headers.get('authorization')?.replace('Bearer ', '');
-    const expectedKey = process.env.AUDIT_API_KEY || process.env.DODO_WEBHOOK_SECRET;
+    const expectedKey = process.env.AUDIT_API_KEY;
+
+    if (!expectedKey) {
+      return NextResponse.json(
+        { error: 'Audit API key not configured' },
+        { status: 500 }
+      );
+    }
 
     if (!apiKey || apiKey !== expectedKey) {
       return NextResponse.json(

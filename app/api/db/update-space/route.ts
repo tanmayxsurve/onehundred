@@ -5,12 +5,33 @@ import { sanitizeString, sanitizeURL } from '@/lib/security';
 
 export const runtime = 'edge';
 
+// In-memory nonce tracking (edge runtime compatible)
+// In production, use Cloudflare KV or Durable Objects for distributed nonce tracking
+const usedNonces = new Map<string, number>();
+const NONCE_CLEANUP_INTERVAL = 5 * 60 * 1000; // 5 minutes
+
+// Cleanup expired nonces periodically
+function cleanupExpiredNonces() {
+  const now = Date.now();
+  const maxAge = 2 * 60 * 1000; // 2 minutes
+  for (const [nonce, timestamp] of usedNonces.entries()) {
+    if (now - timestamp > maxAge) {
+      usedNonces.delete(nonce);
+    }
+  }
+}
+
 /**
  * Internal API to update space status in D1 database
  * Called by webhook handlers
  */
 export async function POST(req: NextRequest) {
   try {
+    // Periodic cleanup of expired nonces
+    if (Math.random() < 0.1) { // 10% chance to cleanup on each request
+      cleanupExpiredNonces();
+    }
+
     // Rate limiting: 100 requests per minute per IP for internal operations
     const key = getRateLimitKey(req);
     const limit = rateLimit(key, { maxRequests: 100, windowMs: 60000 });
@@ -22,10 +43,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Validate internal API authentication with timestamp check to prevent replay attacks
+    // Validate internal API authentication with nonce-based replay attack prevention
     const internalSecret = req.headers.get('X-Internal-Secret');
     const requestTimestamp = req.headers.get('X-Request-Timestamp');
-    const expectedSecret = process.env.DODO_WEBHOOK_SECRET;
+    const requestNonce = req.headers.get('X-Request-Nonce');
+    const expectedSecret = process.env.INTERNAL_API_KEY;
+
+    if (!expectedSecret) {
+      return NextResponse.json(
+        { success: false, error: 'Internal API key not configured' },
+        { status: 500 }
+      );
+    }
 
     if (!internalSecret || internalSecret !== expectedSecret) {
       return NextResponse.json(
@@ -34,19 +63,42 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Verify request timestamp is within last 5 minutes to prevent replay attacks
-    if (requestTimestamp) {
-      const timestamp = parseInt(requestTimestamp, 10);
-      const now = Date.now();
-      const maxAge = 5 * 60 * 1000; // 5 minutes
-
-      if (isNaN(timestamp) || Math.abs(now - timestamp) > maxAge) {
-        return NextResponse.json(
-          { success: false, error: 'Request expired' },
-          { status: 401 }
-        );
-      }
+    // Verify nonce is present and not reused
+    if (!requestNonce) {
+      return NextResponse.json(
+        { success: false, error: 'Missing nonce' },
+        { status: 401 }
+      );
     }
+
+    if (usedNonces.has(requestNonce)) {
+      return NextResponse.json(
+        { success: false, error: 'Nonce already used (replay attack detected)' },
+        { status: 401 }
+      );
+    }
+
+    // Verify request timestamp is within last 2 minutes to prevent replay attacks
+    if (!requestTimestamp) {
+      return NextResponse.json(
+        { success: false, error: 'Missing timestamp' },
+        { status: 401 }
+      );
+    }
+
+    const timestamp = parseInt(requestTimestamp, 10);
+    const now = Date.now();
+    const maxAge = 2 * 60 * 1000; // 2 minutes
+
+    if (isNaN(timestamp) || Math.abs(now - timestamp) > maxAge) {
+      return NextResponse.json(
+        { success: false, error: 'Request expired' },
+        { status: 401 }
+      );
+    }
+
+    // Store nonce to prevent replay
+    usedNonces.set(requestNonce, now);
 
     const body = await req.json();
     const {

@@ -51,6 +51,16 @@ export function sanitizeURL(input: string): string {
       throw new Error('Invalid protocol');
     }
 
+    // Block IP addresses in URLs (potential security risk)
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(url.hostname)) {
+      throw new Error('IP addresses not allowed');
+    }
+
+    // Check for IPv6 addresses
+    if (url.hostname.includes(':') && url.hostname.startsWith('[')) {
+      throw new Error('IPv6 addresses not allowed');
+    }
+
     return url.toString();
   } catch {
     return '';
@@ -58,6 +68,7 @@ export function sanitizeURL(input: string): string {
 }
 
 export function validateEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // RFC 5322 compliant basic email validation
+  const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
   return emailRegex.test(email) && email.length <= 254;
 }

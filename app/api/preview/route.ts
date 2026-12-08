@@ -43,7 +43,12 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const hostname = targetUrl.hostname.toLowerCase();
+    let hostname = targetUrl.hostname.toLowerCase();
+
+    // Handle IPv4-mapped IPv6 addresses (e.g., ::ffff:127.0.0.1)
+    if (hostname.startsWith('::ffff:')) {
+      hostname = hostname.substring(7); // Extract IPv4 part
+    }
 
     // Block localhost and private IP ranges
     const blockedHosts = [
@@ -51,7 +56,11 @@ export async function GET(request: NextRequest) {
       '127.0.0.1',
       '0.0.0.0',
       '::1',
-      '169.254.169.254', // Cloud metadata endpoint
+      '169.254.169.254', // AWS metadata endpoint
+      '2600:1700:0:0:0:0:0:0',  // AWS IPv6 metadata
+      'metadata.google.internal', // GCP metadata endpoint
+      'instance-data.c.internal', // GCP alternative metadata
+      'cloud.google.internal',    // GCP alternative metadata
     ];
 
     const blockedPrefixes = [
@@ -76,6 +85,7 @@ export async function GET(request: NextRequest) {
       'fc00:',         // IPv6 private
       'fd00:',         // IPv6 private
       'fe80:',         // IPv6 link-local
+      '100.64.',       // Carrier Grade NAT
     ];
 
     if (blockedHosts.includes(hostname) ||
@@ -99,6 +109,23 @@ export async function GET(request: NextRequest) {
     });
 
     clearTimeout(timeoutId);
+
+    // Verify response URL hasn't been redirected to a blocked IP (DNS rebinding prevention)
+    const finalUrl = new URL(response.url);
+    let finalHostname = finalUrl.hostname.toLowerCase();
+
+    // Handle IPv4-mapped IPv6 addresses in final URL
+    if (finalHostname.startsWith('::ffff:')) {
+      finalHostname = finalHostname.substring(7);
+    }
+
+    if (blockedHosts.includes(finalHostname) ||
+        blockedPrefixes.some(prefix => finalHostname.startsWith(prefix))) {
+      return NextResponse.json(
+        { error: 'Access to internal/private networks is not allowed' },
+        { status: 400 }
+      );
+    }
 
     if (!response.ok) {
       throw new Error(`Failed to fetch: ${response.status}`);

@@ -53,7 +53,10 @@ function CheckoutContent() {
         throw new Error('No checkout URL returned');
       }
     } catch (error) {
-      console.error('Payment error:', error);
+      // Log only in development
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Payment error:', error);
+      }
       setProcessing(false);
       alert('Failed to initiate payment. Please try again.');
     }

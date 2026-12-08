@@ -91,7 +91,10 @@ export default function Page() {
       setSpaces(spacesArray);
       setLoading(false);
     } catch (error) {
-      console.error('Error loading spaces:', error);
+      // Log only in development
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Error loading spaces:', error);
+      }
       // Fallback to empty array
       setSpaces([]);
       setLoading(false);

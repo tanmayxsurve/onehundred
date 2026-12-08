@@ -58,7 +58,10 @@ export default function ClaimPage() {
           setNextSpace(101); // Set to 101 to indicate sold out
         }
       } catch (error) {
-        console.error('Error fetching spaces:', error);
+        // Log only in development
+        if (process.env.NODE_ENV === 'development') {
+          console.error('Error fetching spaces:', error);
+        }
         setNextSpace(1);
       } finally {
         setSpacesLoading(false);

@@ -74,9 +74,22 @@ export async function POST(request: NextRequest) {
         key: webhookKey
       });
     } catch (err) {
+      // Log webhook signature failure for security audit
+      const failureDetails = {
+        timestamp: new Date().toISOString(),
+        webhookId: headers['webhook-id'],
+        reason: err instanceof Error ? err.message : 'Unknown verification failure',
+        ipAddress: request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown',
+      };
+
+      // In production, log to external security monitoring
+      if (process.env.NODE_ENV === 'production') {
+        console.error('[SECURITY] Webhook signature verification failed:', JSON.stringify(failureDetails));
+      }
+
       return NextResponse.json(
         { received: true, error: 'Invalid signature' },
-        { status: 200 }
+        { status: 403 } // Return 403 instead of 200 so Dodo knows to retry
       );
     }
 
@@ -100,6 +113,22 @@ export async function POST(request: NextRequest) {
     const description = metadata?.description || '';
     const icon = metadata?.icon || null;
 
+    // Re-validate all metadata fields using sanitization to prevent XSS
+    const { sanitizeString, sanitizeURL } = await import('@/lib/security');
+
+    const sanitizedName = name ? sanitizeString(name, 100) : 'Unknown';
+    const sanitizedUrl = url ? sanitizeURL(url) : '';
+    const sanitizedDescription = description ? sanitizeString(description, 500) : '';
+    const sanitizedIcon = icon ? sanitizeURL(icon) : null;
+
+    // Verify metadata is not empty after sanitization
+    if (!sanitizedName || !sanitizedUrl) {
+      return NextResponse.json({
+        received: true,
+        error: 'Invalid metadata after validation'
+      });
+    }
+
     // Validate required fields
     if (!paymentId) {
       return NextResponse.json({
@@ -115,26 +144,37 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Update database via internal API with replay attack prevention
+    // Update database via internal API with nonce-based replay attack prevention
     try {
       const baseUrl = request.url.split('/api/webhook')[0];
       const dbUrl = `${baseUrl}/api/db/update-space`;
       const requestTimestamp = Date.now().toString();
 
+      // Generate cryptographically secure nonce for replay attack prevention
+      const nonceBytes = new Uint8Array(16);
+      crypto.getRandomValues(nonceBytes);
+      const requestNonce = Array.from(nonceBytes, byte => byte.toString(16).padStart(2, '0')).join('');
+
+      const internalApiKey = process.env.INTERNAL_API_KEY;
+      if (!internalApiKey) {
+        throw new Error('Internal API key not configured');
+      }
+
       const updateResponse = await fetch(dbUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Internal-Secret': webhookKey,
+          'X-Internal-Secret': internalApiKey,
           'X-Request-Timestamp': requestTimestamp,
+          'X-Request-Nonce': requestNonce,
         },
         body: JSON.stringify({
           spaceId: parseInt(spaceId),
           status: 'claimed',
-          owner_name: name,
-          owner_link: url,
-          owner_description: description,
-          owner_icon: icon,
+          owner_name: sanitizedName,
+          owner_link: sanitizedUrl,
+          owner_description: sanitizedDescription,
+          owner_icon: sanitizedIcon,
           dodo_payment_id: paymentId,
           dodo_session_id: null, // We don't have session_id in webhook
           owner_email: email || null,
