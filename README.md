@@ -1,6 +1,6 @@
-# onehundred - Limited Digital Showcase Platform
+# onehundred - SaaS Builder Directory
 
-A Next.js application for a 100-space digital grid where each space is sold sequentially with increasing prices. Each claimed space displays the owner's profile with their icon, name, and description.
+An exclusive directory for 100 SaaS builders and indie hackers. Claim your numbered space, showcase your product, and connect with the community.
 
 ## Features
 

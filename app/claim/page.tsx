@@ -196,7 +196,7 @@ export default function ClaimPage() {
         </div>
 
         <p className="eyebrow">CLAIM SPACE {pad(nextSpace)}</p>
-        <h1>{profile ? "Check your profile" : "Add your website"}</h1>
+        <h1>{profile ? "Review your profile" : "Showcase your SaaS"}</h1>
 
         <div className="stats">
           <div><small>SPACE</small><b>{pad(nextSpace)}</b></div>
@@ -212,8 +212,8 @@ export default function ClaimPage() {
 
         <div className="cols">
           <div className="left">
-            <label htmlFor="site">Your website</label>
-            <p className="hint">We read your site to fill in the details. You can change them afterwards.</p>
+            <label htmlFor="site">Your SaaS product</label>
+            <p className="hint">Link to your product and we'll pull in your name, description, and logo. Edit anything you want.</p>
             <div className="row">
               <input
                 id="site"

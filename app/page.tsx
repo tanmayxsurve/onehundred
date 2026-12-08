@@ -180,7 +180,7 @@ export default function Page() {
           <div>
             <BrandLogo size={34} />
             <h1>onehundred</h1>
-            <p className="pitch">A hundred spaces on one page. Each one is sold in order and holds one profile.</p>
+            <p className="pitch">The exclusive directory where indie SaaS founders showcase their work. 100 numbered spots. Early = cheaper. Permanent home on the internet.</p>
           </div>
         </header>
 

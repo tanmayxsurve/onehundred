@@ -14,20 +14,20 @@ const pad = (n: number) => String(n).padStart(3, "0");
 
 const steps = [
   {
-    title: "Take the next open space",
-    text: "Spaces are sold one at a time, in numbered order. There is no picking and choosing: the only space you can buy is the next one in line.",
+    title: "Claim the next available space",
+    text: "Spaces are claimed in order. Early spots cost less and show you were here first. The earlier your number, the more exclusive your position.",
   },
   {
-    title: "Enter your website",
-    text: "Type in your link and we pull in your name, description and icon for you. Happy with it? Leave it. Want to tweak something? Edit it before you pay.",
+    title: "Link your SaaS product",
+    text: "We pull in your name, description, and logo automatically. Review it, edit what you want, and make it yours.",
   },
   {
-    title: "Pay one time",
-    text: "The price you see is the full price you pay, and it never repeats. No subscription, no renewal, no extra fees added at checkout.",
+    title: "Pay once, own forever",
+    text: "One payment. No subscription, no renewal, no hidden fees. Your space stays live as long as onehundred exists.",
   },
   {
-    title: "Your tile goes live",
-    text: "As soon as payment is confirmed, your profile appears in the grid with your icon and a hover preview. Every tile stays on display for everyone to see.",
+    title: "Get discovered",
+    text: "Your tile appears on the grid instantly. Founders browse the directory, click through to products that interest them, and discover what you're building.",
   },
 ];
 
@@ -106,10 +106,10 @@ export default function HowItWorksPage() {
           </nav>
         </div>
 
-        <p className="eyebrow">THE BASICS</p>
+        <p className="eyebrow">FOR INDIE SAAS FOUNDERS</p>
         <h1>How it works</h1>
         <p className="intro">
-          One grid, a hundred profiles, and every single one stays on display. Here is how you get yours in four steps.
+          Claim your spot in the most exclusive SaaS directory. Showcase your product. Get discovered by founders, investors, and builders who matter.
         </p>
 
         <ol className="steps">
@@ -138,10 +138,9 @@ export default function HowItWorksPage() {
         </div>
 
         <div className="block note">
-          <b>Lifetime placement</b>
+          <b>Exclusive and permanent</b>
           <p>
-            Pay once and your space stays for as long as onehundred is running. See the{" "}
-            <a href="/terms">Terms</a> for exactly what lifetime means.
+            Only 100 spots exist. Once they're claimed, that's it. Your space is yours forever—a permanent showcase for your SaaS in the most exclusive indie founder directory.
           </p>
         </div>
 
