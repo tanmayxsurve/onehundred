@@ -29,14 +29,14 @@ export const metadata: Metadata = {
     siteName: "onehundred",
     images: [
       {
-        url: "/og-image.png",
+        url: "https://one100.space/og-image.png",
         width: 1200,
         height: 630,
         alt: "onehundred - 100 permanent digital spaces",
         type: "image/png",
       },
       {
-        url: "/og-image-square.png",
+        url: "https://one100.space/og-image-square.png",
         width: 800,
         height: 800,
         alt: "onehundred - 100 permanent digital spaces",
@@ -49,8 +49,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "onehundred - Limited Digital Showcase",
-    description: "100 permanent spaces for your brand",
-    images: ["/og-image.png"],
+    description: "100 permanent spaces for your brand. Sequential pricing from $5 to $500. One-time ownership.",
+    images: ["https://one100.space/og-image.png"],
     creator: "@onehundred",
   },
   alternates: {
